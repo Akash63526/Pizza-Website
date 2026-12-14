@@ -22,5 +22,8 @@ module.exports = {
     CHEESE: 'Cheese',
     VEGGIES: 'Veggies',
     MEAT: 'Meat',
+    SIDES: 'Sides',
+    BEVERAGES: 'Beverages',
+    DESSERTS: 'Desserts',
   },
 };

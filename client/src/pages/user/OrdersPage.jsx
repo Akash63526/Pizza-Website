@@ -10,133 +10,153 @@ import {
 } from '@heroicons/react/24/solid';
 import { fetchMyOrders } from '../../features/order/orderSlice';
 
-const HIGH_FIDELITY_ORDERS = [
-  {
-    id: 'SS_ORD_84521',
-    date: 'May 11, 2024 • 07:45 PM',
-    status: 'Delivered',
-    statusColor: 'text-green-600 bg-green-50',
-    itemCount: 3,
-    total: 437,
-    itemsList: [
-      { name: 'Veggie Delight Pizza', details: 'Regular | Classic Crust', qty: 1, price: 249, image: '/images/Signature_Veg_Pizzas/Veg_Extravaganza.jpg' },
-      { name: 'Garlic Bread', details: 'Cheesy Garlic Bread', qty: 1, price: 148, image: '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg' },
-      { name: 'Coke (500ml)', details: 'Chilled Soft Drink', qty: 1, price: 40, image: '/images/Beverages/Coco_cola.jpg' }
-    ],
-    payment: 'Online',
-    tracking: [
-      { status: 'ORDER_RECEIVED', date: 'May 11, 2024 • 07:02 PM', desc: 'Your order has been received.', state: 'completed' },
-      { status: 'IN_KITCHEN', date: 'May 11, 2024 • 07:08 PM', desc: 'Your order has been prepared.', state: 'completed' },
-      { status: 'SENT_TO_DELIVERY', date: 'May 11, 2024 • 07:20 PM', desc: 'Your order is on the way.', state: 'completed' },
-      { status: 'DELIVERED', date: 'May 11, 2024 • 07:45 PM', desc: 'Your order was successfully delivered.', state: 'completed' }
-    ],
-    driver: { name: 'Rahul Sharma', rating: 4.8, status: 'Delivered', phone: '+91 98765 43210', avatar: 'https://i.pravatar.cc/100?img=11' },
-    map: { minutes: 'Delivered', distance: '0 km', active: false },
-    updates: [
-      { time: '07:45 PM', text: 'Your order has been delivered successfully. Enjoy your hot food!' },
-      { time: '07:20 PM', text: 'Your order has been picked up by Rahul Sharma.' },
-      { time: '07:08 PM', text: 'Your order is being prepared in the kitchen.' }
-    ]
-  },
-  {
-    id: 'SS_ORD_83567',
-    date: 'May 09, 2024 • 01:20 PM',
-    status: 'In Transit',
-    statusColor: 'text-[#FF6B00] bg-orange-50',
-    itemCount: 2,
-    total: 349,
-    itemsList: [
-      { name: 'Pepperoni Feast Pizza', details: 'Regular | Classic Crust', qty: 1, price: 249, image: '/images/Signature_Non-Veg_Pizzas/Chicken_Pepperoni_Feast.jpg' },
-      { name: 'Cheesy Garlic Bread', details: 'Garlic Bread', qty: 1, price: 79, image: '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg' },
-      { name: 'Coke (500ml)', details: 'Chilled Soft Drink', qty: 1, price: 21, image: '/images/Beverages/Coco_cola.jpg' }
-    ],
-    payment: 'Online',
-    tracking: [
-      { status: 'ORDER_RECEIVED', date: 'May 09, 2024 • 01:20 PM', desc: 'Your order has been received.', state: 'completed' },
-      { status: 'IN_KITCHEN', date: 'May 09, 2024 • 01:24 PM', desc: 'Your order is being prepared.', state: 'completed' },
-      { status: 'SENT_TO_DELIVERY', date: 'May 09, 2024 • 01:45 PM', desc: 'Your order is on the way.', state: 'active' },
-      { status: 'DELIVERED', date: 'Estimated: 02:05 PM', desc: 'Your order will be delivered soon.', state: 'pending' }
-    ],
-    driver: { name: 'Rahul Sharma', rating: 4.8, status: 'On the way', phone: '+91 98765 43210', avatar: 'https://i.pravatar.cc/100?img=11' },
-    map: { minutes: '8 mins away', distance: '1.2 km', active: true },
-    updates: [
-      { time: '01:45 PM', text: 'Your order has been picked up by Rahul Sharma.' },
-      { time: '01:24 PM', text: 'Your order is being prepared in the kitchen.' }
-    ]
-  },
-  {
-    id: 'SS_ORD_82410',
-    date: 'May 07, 2024 • 08:10 PM',
-    status: 'Delivered',
-    statusColor: 'text-green-600 bg-green-50',
-    itemCount: 4,
-    total: 528,
-    itemsList: [
-      { name: 'Meat Lover Pizza', details: 'Pan Crust | Double Cheese', qty: 1, price: 399, image: '/images/Signature_Non-Veg_Pizzas/Meat_Lovers_Special.jpg' },
-      { name: 'Farmhouse Pizza', details: 'Thin Crust', qty: 1, price: 129, image: '/images/Signature_Veg_Pizzas/Farmhouse_Supreme.jpg' }
-    ],
-    payment: 'Cash on Delivery',
-    tracking: [
-      { status: 'ORDER_RECEIVED', date: 'May 07, 2024 • 07:30 PM', desc: 'Your order has been received.', state: 'completed' },
-      { status: 'IN_KITCHEN', date: 'May 07, 2024 • 07:35 PM', desc: 'Your order is being prepared.', state: 'completed' },
-      { status: 'SENT_TO_DELIVERY', date: 'May 07, 2024 • 07:50 PM', desc: 'Your order is on the way.', state: 'completed' },
-      { status: 'DELIVERED', date: 'May 07, 2024 • 08:10 PM', desc: 'Your order was successfully delivered.', state: 'completed' }
-    ],
-    driver: { name: 'Amit Kumar', rating: 4.7, status: 'Delivered', phone: '+91 99999 88888', avatar: 'https://i.pravatar.cc/100?img=12' },
-    map: { minutes: 'Delivered', distance: '0 km', active: false },
-    updates: [
-      { time: '08:10 PM', text: 'Order delivered successfully. Cash payment received.' },
-      { time: '07:50 PM', text: 'Order picked up by Amit Kumar.' }
-    ]
-  },
-  {
-    id: 'SS_ORD_81239',
-    date: 'May 05, 2024 • 06:30 PM',
-    status: 'Cancelled',
-    statusColor: 'text-red-600 bg-red-50',
-    itemCount: 1,
-    total: 259,
-    itemsList: [
-      { name: 'Margherita Pizza', details: 'Thin Crust', qty: 1, price: 199, image: '/images/Signature_Veg_Pizzas/Margherita_Classic.jpg' },
-      { name: 'Garlic Bread', details: 'Classic Garlic Bread', qty: 1, price: 60, image: '/images/Garlic_Breads_and_Sides/Garlic_Breadsticks.jpg' }
-    ],
-    payment: 'Online Refunded',
-    tracking: [
-      { status: 'ORDER_RECEIVED', date: 'May 05, 2024 • 06:30 PM', desc: 'Your order has been received.', state: 'completed' },
-      { status: 'CANCELLED', date: 'May 05, 2024 • 06:35 PM', desc: 'Your order was cancelled by customer.', state: 'cancelled' }
-    ],
-    driver: null,
-    map: { minutes: 'Cancelled', distance: '0 km', active: false },
-    updates: [
-      { time: '06:35 PM', text: 'Order cancelled by customer. Online refund initiated successfully.' }
-    ]
-  },
-  {
-    id: 'SS_ORD_80311',
-    date: 'May 03, 2024 • 12:15 PM',
-    status: 'Delivered',
-    statusColor: 'text-green-600 bg-green-50',
-    itemCount: 2,
-    total: 199,
-    itemsList: [
-      { name: 'Veggie Delight Pizza', details: 'Classic Crust', qty: 1, price: 199, image: '/images/Signature_Veg_Pizzas/Veg_Extravaganza.jpg' }
-    ],
-    payment: 'Online',
-    tracking: [
-      { status: 'ORDER_RECEIVED', date: 'May 03, 2024 • 11:45 AM', desc: 'Your order has been received.', state: 'completed' },
-      { status: 'IN_KITCHEN', date: 'May 03, 2024 • 11:50 AM', desc: 'Your order is being prepared.', state: 'completed' },
-      { status: 'SENT_TO_DELIVERY', date: 'May 03, 2024 • 12:00 PM', desc: 'Your order is on the way.', state: 'completed' },
-      { status: 'DELIVERED', date: 'May 03, 2024 • 12:15 PM', desc: 'Your order was successfully delivered.', state: 'completed' }
-    ],
-    driver: { name: 'Vikram Singh', rating: 4.6, status: 'Delivered', phone: '+91 99999 77777', avatar: 'https://i.pravatar.cc/100?img=13' },
-    map: { minutes: 'Delivered', distance: '0 km', active: false },
-    updates: [
-      { time: '12:15 PM', text: 'Order delivered successfully by Vikram Singh.' }
-    ]
-  }
-];
+const formatDateTime = (date) => {
+  const d = date instanceof Date ? date : new Date(date);
+  return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + ' • ' + 
+         d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
 
-const mapDbOrderToUiOrder = (dbOrder) => {
+const formatTimeOnly = (date) => {
+  const d = date instanceof Date ? date : new Date(date);
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const getDynamicMockOrders = () => {
+  const now = Date.now();
+  const d1 = new Date(now - 12 * 60 * 1000); // 12 mins ago
+  const d2 = new Date(now - 45 * 60 * 1000); // 45 mins ago
+  const d3 = new Date(now - 2 * 3600 * 1000); // 2 hours ago
+  const d4 = new Date(now - 24 * 3600 * 1000); // 1 day ago
+  const d5 = new Date(now - 48 * 3600 * 1000); // 2 days ago
+
+  return [
+    {
+      id: 'SS_ORD_84521',
+      date: formatDateTime(d2),
+      status: 'Delivered',
+      statusColor: 'text-green-600 bg-green-50',
+      itemCount: 3,
+      total: 437,
+      itemsList: [
+        { name: 'Veggie Delight Pizza', details: 'Regular | Classic Crust', qty: 1, price: 249, image: '/images/Signature_Veg_Pizzas/Veg_Extravaganza.jpg' },
+        { name: 'Garlic Bread', details: 'Cheesy Garlic Bread', qty: 1, price: 148, image: '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg' },
+        { name: 'Coke (500ml)', details: 'Chilled Soft Drink', qty: 1, price: 40, image: '/images/Beverages/Coco_cola.jpg' }
+      ],
+      payment: 'Online',
+      tracking: [
+        { status: 'Order Placed', date: formatDateTime(new Date(d2.getTime() - 40 * 60 * 1000)), desc: 'Your order has been received.', state: 'completed' },
+        { status: 'In Kitchen', date: formatDateTime(new Date(d2.getTime() - 32 * 60 * 1000)), desc: 'Your order has been prepared.', state: 'completed' },
+        { status: 'In Transit', date: formatDateTime(new Date(d2.getTime() - 18 * 60 * 1000)), desc: 'Your order is on the way.', state: 'completed' },
+        { status: 'Delivered', date: formatDateTime(d2), desc: 'Your order was successfully delivered.', state: 'completed' }
+      ],
+      driver: { name: 'Rahul Sharma', rating: 4.8, status: 'Delivered', phone: '+91 98765 43210', avatar: 'https://i.pravatar.cc/100?img=11' },
+      map: { minutes: 'Delivered', distance: '0 km', active: false },
+      updates: [
+        { time: formatTimeOnly(d2), text: 'Your order has been delivered successfully. Enjoy your hot food!' },
+        { time: formatTimeOnly(new Date(d2.getTime() - 18 * 60 * 1000)), text: 'Your order has been picked up by Rahul Sharma.' },
+        { time: formatTimeOnly(new Date(d2.getTime() - 32 * 60 * 1000)), text: 'Your order is being prepared in the kitchen.' }
+      ]
+    },
+    {
+      id: 'SS_ORD_83567',
+      date: formatDateTime(d1),
+      status: 'In Transit',
+      statusColor: 'text-[#FF6B00] bg-orange-50',
+      itemCount: 2,
+      total: 349,
+      itemsList: [
+        { name: 'Pepperoni Feast Pizza', details: 'Regular | Classic Crust', qty: 1, price: 249, image: '/images/Signature_Non-Veg_Pizzas/Chicken_Pepperoni_Feast.jpg' },
+        { name: 'Cheesy Garlic Bread', details: 'Garlic Bread', qty: 1, price: 79, image: '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg' },
+        { name: 'Coke (500ml)', details: 'Chilled Soft Drink', qty: 1, price: 21, image: '/images/Beverages/Coco_cola.jpg' }
+      ],
+      payment: 'Online',
+      tracking: [
+        { status: 'Order Placed', date: formatDateTime(new Date(d1.getTime() - 12 * 60 * 1000)), desc: 'Your order has been received.', state: 'completed' },
+        { status: 'In Kitchen', date: formatDateTime(new Date(d1.getTime() - 7 * 60 * 1000)), desc: 'Your order is being prepared.', state: 'completed' },
+        { status: 'In Transit', date: formatDateTime(d1), desc: 'Your order is on the way.', state: 'active' },
+        { status: 'Delivered', date: 'Estimated: ' + formatTimeOnly(new Date(d1.getTime() + 15 * 60 * 1000)), desc: 'Your order will be delivered soon.', state: 'pending' }
+      ],
+      driver: { name: 'Rahul Sharma', rating: 4.8, status: 'On the way', phone: '+91 98765 43210', avatar: 'https://i.pravatar.cc/100?img=11' },
+      map: { minutes: '8 mins away', distance: '1.2 km', active: true },
+      updates: [
+        { time: formatTimeOnly(d1), text: 'Your order has been picked up by Rahul Sharma.' },
+        { time: formatTimeOnly(new Date(d1.getTime() - 7 * 60 * 1000)), text: 'Your order is being prepared in the kitchen.' }
+      ]
+    },
+    {
+      id: 'SS_ORD_82410',
+      date: formatDateTime(d3),
+      status: 'Delivered',
+      statusColor: 'text-green-600 bg-green-50',
+      itemCount: 4,
+      total: 528,
+      itemsList: [
+        { name: 'Meat Lover Pizza', details: 'Pan Crust | Double Cheese', qty: 1, price: 399, image: '/images/Signature_Non-Veg_Pizzas/Meat_Lovers_Special.jpg' },
+        { name: 'Farmhouse Pizza', details: 'Thin Crust', qty: 1, price: 129, image: '/images/Signature_Veg_Pizzas/Farmhouse_Supreme.jpg' }
+      ],
+      payment: 'Cash on Delivery',
+      tracking: [
+        { status: 'Order Placed', date: formatDateTime(new Date(d3.getTime() - 40 * 60 * 1000)), desc: 'Your order has been received.', state: 'completed' },
+        { status: 'In Kitchen', date: formatDateTime(new Date(d3.getTime() - 35 * 60 * 1000)), desc: 'Your order is being prepared.', state: 'completed' },
+        { status: 'In Transit', date: formatDateTime(new Date(d3.getTime() - 20 * 60 * 1000)), desc: 'Your order is on the way.', state: 'completed' },
+        { status: 'Delivered', date: formatDateTime(d3), desc: 'Your order was successfully delivered.', state: 'completed' }
+      ],
+      driver: { name: 'Amit Kumar', rating: 4.7, status: 'Delivered', phone: '+91 99999 88888', avatar: 'https://i.pravatar.cc/100?img=12' },
+      map: { minutes: 'Delivered', distance: '0 km', active: false },
+      updates: [
+        { time: formatTimeOnly(d3), text: 'Order delivered successfully. Cash payment received.' },
+        { time: formatTimeOnly(new Date(d3.getTime() - 20 * 60 * 1000)), text: 'Order picked up by Amit Kumar.' }
+      ]
+    },
+    {
+      id: 'SS_ORD_81239',
+      date: formatDateTime(d4),
+      status: 'Cancelled',
+      statusColor: 'text-red-600 bg-red-50',
+      itemCount: 1,
+      total: 259,
+      itemsList: [
+        { name: 'Margherita Pizza', details: 'Thin Crust', qty: 1, price: 199, image: '/images/Signature_Veg_Pizzas/Margherita_Classic.jpg' },
+        { name: 'Garlic Bread', details: 'Classic Garlic Bread', qty: 1, price: 60, image: '/images/Garlic_Breads_and_Sides/Garlic_Breadsticks.jpg' }
+      ],
+      payment: 'Online Refunded',
+      tracking: [
+        { status: 'Order Placed', date: formatDateTime(new Date(d4.getTime() - 5 * 60 * 1000)), desc: 'Your order has been received.', state: 'completed' },
+        { status: 'Cancelled', date: formatDateTime(d4), desc: 'Your order was cancelled by customer.', state: 'cancelled' }
+      ],
+      driver: null,
+      map: { minutes: 'Cancelled', distance: '0 km', active: false },
+      updates: [
+        { time: formatTimeOnly(d4), text: 'Order cancelled by customer. Online refund initiated successfully.' }
+      ]
+    },
+    {
+      id: 'SS_ORD_80311',
+      date: formatDateTime(d5),
+      status: 'Delivered',
+      statusColor: 'text-green-600 bg-green-50',
+      itemCount: 2,
+      total: 199,
+      itemsList: [
+        { name: 'Veggie Delight Pizza', details: 'Classic Crust', qty: 1, price: 199, image: '/images/Signature_Veg_Pizzas/Veg_Extravaganza.jpg' }
+      ],
+      payment: 'Online',
+      tracking: [
+        { status: 'Order Placed', date: formatDateTime(new Date(d5.getTime() - 30 * 60 * 1000)), desc: 'Your order has been received.', state: 'completed' },
+        { status: 'In Kitchen', date: formatDateTime(new Date(d5.getTime() - 25 * 60 * 1000)), desc: 'Your order is being prepared.', state: 'completed' },
+        { status: 'In Transit', date: formatDateTime(new Date(d5.getTime() - 15 * 60 * 1000)), desc: 'Your order is on the way.', state: 'completed' },
+        { status: 'Delivered', date: formatDateTime(d5), desc: 'Your order was successfully delivered.', state: 'completed' }
+      ],
+      driver: { name: 'Vikram Singh', rating: 4.6, status: 'Delivered', phone: '+91 99999 77777', avatar: 'https://i.pravatar.cc/100?img=13' },
+      map: { minutes: 'Delivered', distance: '0 km', active: false },
+      updates: [
+        { time: formatTimeOnly(d5), text: 'Order delivered successfully by Vikram Singh.' }
+      ]
+    }
+  ];
+};
+
+const mapDbOrderToUiOrder = (dbOrder, currentTime = Date.now(), simulatedStep = null) => {
   const statusMapping = {
     'ORDER_RECEIVED': { label: 'Order Placed', color: 'text-blue-600 bg-blue-50' },
     'IN_KITCHEN': { label: 'In Kitchen', color: 'text-amber-600 bg-amber-50' },
@@ -145,14 +165,49 @@ const mapDbOrderToUiOrder = (dbOrder) => {
     'CANCELLED': { label: 'Cancelled', color: 'text-red-600 bg-red-50' }
   };
   
-  const statusInfo = statusMapping[dbOrder.status] || { label: dbOrder.status, color: 'text-gray-600 bg-gray-50' };
-  
-  // Format Date
-  const dateObj = new Date(dbOrder.createdAt);
-  const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + ' • ' + 
-                       dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  // Real-time Date & Time calculation based on createdAt
+  const dateObj = dbOrder.createdAt ? new Date(dbOrder.createdAt) : new Date();
+  const orderTime = dateObj.getTime();
+  const kitchenTime = new Date(orderTime + 5 * 60 * 1000);
+  const transitTime = new Date(orderTime + 15 * 60 * 1000);
+  const deliveryTime = new Date(orderTime + 30 * 60 * 1000);
 
-  const itemsList = dbOrder.items.map(item => {
+  const formattedDate = formatDateTime(dateObj);
+  const elapsedMinutes = Math.max(0, (currentTime - orderTime) / (60 * 1000));
+
+  // Determine effective status (simulated override OR elapsed-time auto progression OR DB status)
+  let effectiveStatus = dbOrder.status || 'ORDER_RECEIVED';
+
+  if (simulatedStep && simulatedStep !== 'AUTO') {
+    effectiveStatus = simulatedStep;
+  } else if (effectiveStatus !== 'CANCELLED') {
+    if (effectiveStatus === 'DELIVERED' || elapsedMinutes >= 30) {
+      effectiveStatus = 'DELIVERED';
+    } else if (effectiveStatus === 'SENT_TO_DELIVERY' || elapsedMinutes >= 15) {
+      effectiveStatus = 'SENT_TO_DELIVERY';
+    } else if (effectiveStatus === 'IN_KITCHEN' || elapsedMinutes >= 5) {
+      effectiveStatus = 'IN_KITCHEN';
+    } else {
+      effectiveStatus = 'ORDER_RECEIVED';
+    }
+  }
+
+  const statusInfo = statusMapping[effectiveStatus] || { label: effectiveStatus, color: 'text-gray-600 bg-gray-50' };
+
+  // Address & Notes details
+  const addr = dbOrder.deliveryAddress || {};
+  const addressLine = addr.street || '101, Green Park Residency, MG Road';
+  const fullAddress = [addr.street, addr.city, addr.state, addr.zipCode].filter(Boolean).join(', ') || '101, Green Park Residency, MG Road, Bengaluru - 560001';
+  const phone = addr.phone || dbOrder.user?.phone || '+91 98765 43210';
+  const addressLabel = addr.label || 'Home';
+  const notes = dbOrder.notes || '';
+
+  const total = dbOrder.totalAmount || 0;
+  const deliveryFee = 39;
+  const packagingFee = 30;
+  const subtotal = Math.max(0, total - deliveryFee - packagingFee);
+
+  const itemsList = (dbOrder.items || []).map(item => {
     if (item.isCustom) {
       const cfg = item.pizzaConfig || {};
       const detailsArray = [
@@ -161,26 +216,25 @@ const mapDbOrderToUiOrder = (dbOrder) => {
         cfg.cheese?.name
       ].filter(Boolean);
       return {
-        name: 'Custom Pizza',
+        name: item.name || 'Custom Pizza',
         details: detailsArray.length > 0 ? detailsArray.join(' | ') : 'Custom Crust & Toppings',
-        qty: item.quantity,
-        price: item.price,
-        image: '/images/Crust/Classic_Hand_Tossed.jpg'
+        qty: item.quantity || 1,
+        price: item.price || 0,
+        image: item.image || '/images/Crust/Classic_Hand_Tossed.jpg'
       };
     } else {
-      const pizza = item.pizzaId || {};
+      const pizza = item.pizzaId && typeof item.pizzaId === 'object' ? item.pizzaId : {};
       return {
-        name: pizza.name || 'Signature Pizza',
+        name: item.name || pizza.name || 'Signature Pizza',
         details: pizza.description || 'Delicious oven-baked pizza',
-        qty: item.quantity,
-        price: item.price,
-        image: pizza.image || '/images/Signature_Veg_Pizzas/Veg_Extravaganza.jpg'
+        qty: item.quantity || 1,
+        price: item.price || 0,
+        image: item.image || pizza.image || '/images/Signature_Veg_Pizzas/Veg_Extravaganza.jpg'
       };
     }
   });
 
-  // Dynamic tracking steps state
-  const orderStatus = dbOrder.status;
+  // Dynamic tracking steps state with real-time progression
   const tracking = [
     { 
       status: 'Order Placed', 
@@ -190,36 +244,81 @@ const mapDbOrderToUiOrder = (dbOrder) => {
     },
     { 
       status: 'In Kitchen', 
-      date: orderStatus === 'ORDER_RECEIVED' ? 'Pending' : formattedDate, 
-      desc: 'Your order is being prepared in the kitchen.', 
-      state: orderStatus === 'ORDER_RECEIVED' ? 'pending' : (orderStatus === 'IN_KITCHEN' ? 'active' : 'completed') 
+      date: ['SENT_TO_DELIVERY', 'DELIVERED'].includes(effectiveStatus) 
+        ? formatDateTime(kitchenTime)
+        : (effectiveStatus === 'IN_KITCHEN' 
+            ? formatDateTime(kitchenTime) 
+            : ('Estimated: ' + formatTimeOnly(kitchenTime))), 
+      desc: ['SENT_TO_DELIVERY', 'DELIVERED'].includes(effectiveStatus)
+        ? 'Your order was prepared and packed.'
+        : (effectiveStatus === 'IN_KITCHEN'
+            ? 'Your order is being prepared in the kitchen.'
+            : 'Chef is preparing your order in the kitchen.'), 
+      state: ['SENT_TO_DELIVERY', 'DELIVERED'].includes(effectiveStatus) 
+        ? 'completed' 
+        : 'active'
     },
     { 
       status: 'In Transit', 
-      date: ['ORDER_RECEIVED', 'IN_KITCHEN'].includes(orderStatus) ? 'Pending' : formattedDate, 
-      desc: 'Your order is on the way.', 
-      state: ['ORDER_RECEIVED', 'IN_KITCHEN'].includes(orderStatus) ? 'pending' : (orderStatus === 'SENT_TO_DELIVERY' ? 'active' : 'completed') 
+      date: effectiveStatus === 'DELIVERED' 
+        ? formatDateTime(transitTime)
+        : (effectiveStatus === 'SENT_TO_DELIVERY' 
+            ? formatDateTime(transitTime) 
+            : ('Estimated: ' + formatTimeOnly(transitTime))), 
+      desc: effectiveStatus === 'DELIVERED'
+        ? 'Your order arrived at your delivery address.'
+        : (effectiveStatus === 'SENT_TO_DELIVERY' 
+            ? 'Your order is on the way with Rahul Sharma.' 
+            : 'Your order will be picked up once prepared.'), 
+      state: effectiveStatus === 'DELIVERED' 
+        ? 'completed' 
+        : (effectiveStatus === 'SENT_TO_DELIVERY' ? 'active' : 'pending') 
     },
     { 
       status: 'Delivered', 
-      date: orderStatus === 'DELIVERED' ? formattedDate : 'Estimated: 30 mins', 
-      desc: 'Your order has been successfully delivered.', 
-      state: orderStatus === 'DELIVERED' ? 'completed' : 'pending' 
+      date: effectiveStatus === 'DELIVERED' 
+        ? formatDateTime(deliveryTime) 
+        : ('Estimated: ' + formatTimeOnly(deliveryTime)), 
+      desc: effectiveStatus === 'DELIVERED' 
+        ? 'Your order has been successfully delivered.' 
+        : 'Estimated delivery at your doorstep.', 
+      state: effectiveStatus === 'DELIVERED' ? 'completed' : 'pending' 
     }
   ];
 
-  if (orderStatus === 'CANCELLED') {
-    tracking[1] = { status: 'Cancelled', date: formattedDate, desc: 'Your order was cancelled.', state: 'cancelled' };
+  if (effectiveStatus === 'CANCELLED') {
+    tracking[1] = { 
+      status: 'Cancelled', 
+      date: formatDateTime(new Date(orderTime + 2 * 60 * 1000)), 
+      desc: 'Your order was cancelled.', 
+      state: 'cancelled' 
+    };
     tracking.splice(2); // remove subsequent steps
   }
 
   // Driver details
   let driver = null;
-  if (['SENT_TO_DELIVERY', 'DELIVERED'].includes(orderStatus)) {
+  if (effectiveStatus === 'DELIVERED') {
     driver = {
       name: 'Rahul Sharma',
       rating: 4.8,
-      status: orderStatus === 'DELIVERED' ? 'Delivered' : 'On the way',
+      status: 'Delivered (Arrived)',
+      phone: '+91 98765 43210',
+      avatar: 'https://i.pravatar.cc/100?img=11'
+    };
+  } else if (effectiveStatus === 'SENT_TO_DELIVERY') {
+    driver = {
+      name: 'Rahul Sharma',
+      rating: 4.8,
+      status: 'On the way (Scooter)',
+      phone: '+91 98765 43210',
+      avatar: 'https://i.pravatar.cc/100?img=11'
+    };
+  } else if (effectiveStatus !== 'CANCELLED') {
+    driver = {
+      name: 'Rahul Sharma (Assigned)',
+      rating: 4.8,
+      status: effectiveStatus === 'IN_KITCHEN' ? 'Baking in kitchen' : 'Order received & queued',
       phone: '+91 98765 43210',
       avatar: 'https://i.pravatar.cc/100?img=11'
     };
@@ -227,41 +326,58 @@ const mapDbOrderToUiOrder = (dbOrder) => {
 
   // Map Details
   const map = {
-    minutes: orderStatus === 'DELIVERED' ? 'Delivered' : '8 mins away',
-    distance: orderStatus === 'DELIVERED' ? '0 km' : '1.2 km',
-    active: orderStatus === 'SENT_TO_DELIVERY'
+    minutes: effectiveStatus === 'DELIVERED' ? 'Delivered' : (effectiveStatus === 'SENT_TO_DELIVERY' ? '8 mins away' : '15-20 mins (Kitchen)'),
+    distance: effectiveStatus === 'DELIVERED' ? '0 km' : (effectiveStatus === 'SENT_TO_DELIVERY' ? '1.2 km' : '2.4 km'),
+    active: effectiveStatus === 'SENT_TO_DELIVERY',
+    address: addressLine
   };
 
-  // Updates Feed Log
-  const updates = [];
-  updates.push({ time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), text: 'Your order has been placed successfully.' });
-  if (['IN_KITCHEN', 'SENT_TO_DELIVERY', 'DELIVERED'].includes(orderStatus)) {
-    updates.unshift({ time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), text: 'Your order is being prepared in the kitchen.' });
+  // Real-time Updates Feed Log
+  const updates = [
+    { time: formatTimeOnly(dateObj), text: 'Your order has been placed successfully.' }
+  ];
+  if (['IN_KITCHEN', 'SENT_TO_DELIVERY', 'DELIVERED'].includes(effectiveStatus)) {
+    updates.unshift({ time: formatTimeOnly(kitchenTime), text: 'Your order is being prepared in the kitchen.' });
   }
-  if (['SENT_TO_DELIVERY', 'DELIVERED'].includes(orderStatus)) {
-    updates.unshift({ time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), text: 'Your order has been picked up by Rahul Sharma.' });
+  if (['SENT_TO_DELIVERY', 'DELIVERED'].includes(effectiveStatus)) {
+    updates.unshift({ time: formatTimeOnly(transitTime), text: 'Your order has been picked up by Rahul Sharma.' });
   }
-  if (orderStatus === 'DELIVERED') {
-    updates.unshift({ time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), text: 'Your order has been delivered successfully. Enjoy your hot food!' });
+  if (effectiveStatus === 'DELIVERED') {
+    updates.unshift({ time: formatTimeOnly(deliveryTime), text: 'Your order has been delivered successfully. Enjoy your hot food!' });
   }
-  if (orderStatus === 'CANCELLED') {
-    updates.unshift({ time: dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), text: 'Order cancelled. Refund initiated if paid online.' });
+  if (effectiveStatus === 'CANCELLED') {
+    updates.unshift({ time: formatTimeOnly(new Date(orderTime + 2 * 60 * 1000)), text: 'Order cancelled. Refund initiated if paid online.' });
   }
 
+  const idSuffix = dbOrder._id ? dbOrder._id.toString().substring(18).toUpperCase() : Math.floor(10000 + Math.random() * 90000);
+
   return {
-    id: 'SS_ORD_' + dbOrder._id.toString().substring(18).toUpperCase(),
+    id: 'SS_ORD_' + idSuffix,
     date: formattedDate,
     status: statusInfo.label,
     statusColor: statusInfo.color,
-    itemCount: dbOrder.items.reduce((sum, item) => sum + item.quantity, 0),
-    total: dbOrder.totalAmount,
+    itemCount: (dbOrder.items || []).reduce((sum, item) => sum + (item.quantity || 1), 0),
+    total,
+    subtotal,
+    deliveryFee,
+    packagingFee,
     itemsList,
-    payment: dbOrder.paymentStatus === 'PAID' ? 'Online' : 'Cash on Delivery',
+    payment: (dbOrder.paymentMethod === 'COD' || dbOrder.paymentStatus !== 'PAID') ? 'Cash on Delivery' : 'Online (Paid)',
+    paymentStatus: dbOrder.paymentStatus || 'PENDING',
+    paymentMethod: dbOrder.paymentMethod || 'ONLINE',
+    razorpayOrderId: dbOrder.razorpayOrderId,
+    addressLabel,
+    addressLine,
+    fullAddress,
+    phone,
+    notes,
     tracking,
     driver,
     map,
     updates,
-    rawId: dbOrder._id
+    rawId: dbOrder._id,
+    createdAt: dateObj,
+    effectiveStatus
   };
 };
 
@@ -270,31 +386,111 @@ const OrdersPage = () => {
   const [activeTab, setActiveTab] = useState('order-history'); // 'order-history', 'live-tracking'
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [simulationOverrides, setSimulationOverrides] = useState({});
 
   const { orders: dbOrders, isLoading } = useSelector((state) => state.order);
 
+  // Re-render live elapsed tracking progression every 3 seconds
   useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) return;
+
     dispatch(fetchMyOrders());
+    // Auto-refresh orders every 30s so real-time status stays synced without flooding the server
+    const interval = setInterval(() => {
+      if (!document.hidden && localStorage.getItem('accessToken')) {
+        dispatch(fetchMyOrders());
+      }
+    }, 30000);
+    return () => clearInterval(interval);
   }, [dispatch]);
 
-  // Combine DB orders mapped to UI + mock fallback orders if DB is empty
+  // Combine DB orders mapped to UI + dynamic mock fallback orders if DB is empty
   const ordersList = React.useMemo(() => {
-    const mapped = (dbOrders || []).map(mapDbOrderToUiOrder);
+    const mapped = (dbOrders || []).map(order => {
+      const orderKey = order._id ? ('SS_ORD_' + order._id.toString().substring(18).toUpperCase()) : null;
+      const simOverride = simulationOverrides[order._id] || simulationOverrides[orderKey] || null;
+      return mapDbOrderToUiOrder(order, currentTime, simOverride);
+    });
+
     if (mapped.length === 0) {
-      return HIGH_FIDELITY_ORDERS;
+      return getDynamicMockOrders().map(order => {
+        const simOverride = simulationOverrides[order.id];
+        if (simOverride && simOverride !== 'AUTO') {
+          const statusMapping = {
+            'ORDER_RECEIVED': { label: 'Order Placed', color: 'text-blue-600 bg-blue-50' },
+            'IN_KITCHEN': { label: 'In Kitchen', color: 'text-amber-600 bg-amber-50' },
+            'SENT_TO_DELIVERY': { label: 'In Transit', color: 'text-[#FF6B00] bg-orange-50' },
+            'DELIVERED': { label: 'Delivered', color: 'text-green-600 bg-green-50' }
+          };
+          const info = statusMapping[simOverride] || { label: simOverride, color: 'text-gray-600 bg-gray-50' };
+          const tracking = [
+            { status: 'Order Placed', date: order.tracking[0].date, desc: 'Your order has been received.', state: 'completed' },
+            { 
+              status: 'In Kitchen', 
+              date: ['SENT_TO_DELIVERY', 'DELIVERED'].includes(simOverride) ? order.tracking[1].date : 'Baking in oven', 
+              desc: 'Your order is being prepared in the kitchen.', 
+              state: ['SENT_TO_DELIVERY', 'DELIVERED'].includes(simOverride) ? 'completed' : 'active' 
+            },
+            { 
+              status: 'In Transit', 
+              date: simOverride === 'DELIVERED' ? (order.tracking[2]?.date || 'Arrived') : (simOverride === 'SENT_TO_DELIVERY' ? 'Out for delivery' : 'Estimated soon'), 
+              desc: 'Your order is on the way.', 
+              state: simOverride === 'DELIVERED' ? 'completed' : (simOverride === 'SENT_TO_DELIVERY' ? 'active' : 'pending') 
+            },
+            { 
+              status: 'Delivered', 
+              date: simOverride === 'DELIVERED' ? order.date : 'Estimated soon', 
+              desc: 'Your order has been successfully delivered.', 
+              state: simOverride === 'DELIVERED' ? 'completed' : 'pending' 
+            }
+          ];
+          return {
+            ...order,
+            status: info.label,
+            statusColor: info.color,
+            tracking,
+            map: { ...order.map, active: simOverride === 'SENT_TO_DELIVERY' }
+          };
+        }
+        return order;
+      });
     }
     return mapped;
-  }, [dbOrders]);
+  }, [dbOrders, currentTime, simulationOverrides]);
 
-  // Set default selected order ID if not already selected
+  // Set default selected order ID to the latest order if not already selected
   useEffect(() => {
-    if (ordersList.length > 0 && !selectedOrderId) {
-      setSelectedOrderId(ordersList[0].id);
+    if (ordersList.length > 0) {
+      if (!selectedOrderId || !ordersList.some(o => o.id === selectedOrderId)) {
+        setSelectedOrderId(ordersList[0].id);
+      }
     }
   }, [ordersList, selectedOrderId]);
 
   // Retrieve the selected order object
-  const currentOrder = ordersList.find(o => o.id === selectedOrderId) || ordersList[0] || HIGH_FIDELITY_ORDERS[1];
+  const currentOrder = ordersList.find(o => o.id === selectedOrderId) || ordersList[0];
+
+  const handleSimulateStep = (orderId, step) => {
+    setSimulationOverrides(prev => ({
+      ...prev,
+      [orderId]: step
+    }));
+    if (step === 'AUTO') {
+      setToast('Switched to live automatic tracking mode');
+    } else {
+      const stepName = step.replace(/_/g, ' ').toLowerCase();
+      setToast(`Simulating ${stepName} stage`);
+    }
+  };
 
   const handleOrderClick = (id) => {
     setSelectedOrderId(id);
@@ -487,11 +683,120 @@ const OrdersPage = () => {
                   </div>
                 ))}
               </div>
+
+              {/* Real-time Delivery Address & Order Notes Details */}
+              <div className="mt-5 pt-4 border-t border-gray-100 space-y-3">
+                <div className="flex items-start gap-3 bg-gray-50/60 p-3.5 rounded-2xl border border-gray-100/80">
+                  <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center text-[#FF6B00] flex-shrink-0 mt-0.5 shadow-sm">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <div className="flex-grow min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#FF6B00] bg-orange-50 px-2 py-0.5 rounded-md">
+                        {currentOrder.addressLabel || 'Delivery Address'}
+                      </span>
+                      {currentOrder.phone && (
+                        <span className="text-[11px] font-bold text-gray-500">
+                          • {currentOrder.phone}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[12.5px] font-bold text-gray-800 leading-snug mt-1">
+                      {currentOrder.fullAddress || currentOrder.map?.address || '101, Green Park Residency, MG Road, Bengaluru - 560001'}
+                    </p>
+                    {currentOrder.notes && (
+                      <p className="text-[11.5px] font-medium text-amber-800 bg-amber-50/80 border border-amber-200/50 px-2.5 py-1 rounded-lg mt-2 inline-block">
+                        📝 Delivery Note: {currentOrder.notes}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Bill Breakdown Summary */}
+                <div className="bg-[#FAFBFD] p-3.5 rounded-2xl border border-gray-100/70 text-xs space-y-2">
+                  <div className="flex justify-between text-gray-500 font-semibold">
+                    <span>Items Subtotal</span>
+                    <span className="font-bold text-gray-800">₹{currentOrder.subtotal || Math.max(0, currentOrder.total - 69)}</span>
+                  </div>
+                  <div className="flex justify-between text-gray-500 font-semibold">
+                    <span>Delivery Fee + Packaging</span>
+                    <span className="font-bold text-gray-800">₹{currentOrder.deliveryFee || 39} + ₹{currentOrder.packagingFee || 30}</span>
+                  </div>
+                  <div className="flex justify-between text-[13.5px] font-black text-gray-950 pt-2 border-t border-gray-200/70">
+                    <span>Total Amount</span>
+                    <span className="text-[#FF6B00] text-[15px]">₹{currentOrder.total}</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Live Tracking Status Timeline */}
             <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-[0_15px_40px_rgba(0,0,0,0.015)]">
-              <h3 className="text-[16px] sm:text-[17px] font-black text-gray-900 tracking-tight mb-6">Live Tracking</h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-100">
+                <div>
+                  <h3 className="text-[16px] sm:text-[17px] font-black text-gray-900 tracking-tight flex items-center gap-2">
+                    Live Tracking
+                    <span className="flex h-2.5 w-2.5 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                  </h3>
+                  <p className="text-[11.5px] font-semibold text-emerald-600 mt-0.5">
+                    ● Real-Time Progress: <strong className="text-gray-900 font-black">{currentOrder.status}</strong>
+                  </p>
+                </div>
+
+                {/* Quick Simulation / Real-Time Selector */}
+                <div className="flex items-center gap-1 bg-gray-100/90 p-1 rounded-xl self-start sm:self-auto text-[11px] font-bold">
+                  <button
+                    onClick={() => handleSimulateStep(currentOrder.id, 'AUTO')}
+                    className={`px-2.5 py-1 rounded-lg transition-all ${
+                      (!simulationOverrides[currentOrder.id] || simulationOverrides[currentOrder.id] === 'AUTO')
+                        ? 'bg-white shadow-sm text-[#FF6B00] font-black'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                    title="Real-time automatic progression based on elapsed time"
+                  >
+                    ⚡ Auto Live
+                  </button>
+                  <button
+                    onClick={() => handleSimulateStep(currentOrder.id, 'IN_KITCHEN')}
+                    className={`px-2.5 py-1 rounded-lg transition-all ${
+                      simulationOverrides[currentOrder.id] === 'IN_KITCHEN'
+                        ? 'bg-white shadow-sm text-amber-600 font-black'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                    title="Simulate In Kitchen state"
+                  >
+                    👨‍🍳 Kitchen
+                  </button>
+                  <button
+                    onClick={() => handleSimulateStep(currentOrder.id, 'SENT_TO_DELIVERY')}
+                    className={`px-2.5 py-1 rounded-lg transition-all ${
+                      simulationOverrides[currentOrder.id] === 'SENT_TO_DELIVERY'
+                        ? 'bg-white shadow-sm text-[#FF6B00] font-black'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                    title="Simulate In Transit state"
+                  >
+                    🛵 Transit
+                  </button>
+                  <button
+                    onClick={() => handleSimulateStep(currentOrder.id, 'DELIVERED')}
+                    className={`px-2.5 py-1 rounded-lg transition-all ${
+                      simulationOverrides[currentOrder.id] === 'DELIVERED'
+                        ? 'bg-white shadow-sm text-green-600 font-black'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                    title="Simulate Delivered state"
+                  >
+                    ✅ Delivered
+                  </button>
+                </div>
+              </div>
               
               <div className="relative pl-8 space-y-8">
                 {/* Vertical connecting line */}
@@ -500,20 +805,24 @@ const OrdersPage = () => {
                 {currentOrder.tracking.map((track, trackIdx) => {
                   let circleColor = 'border-gray-200 bg-white text-gray-300';
                   let textColor = 'text-gray-400';
+                  let badgeStyle = 'text-gray-400 bg-gray-50 border border-gray-100';
                   let checkIcon = null;
 
                   if (track.state === 'completed') {
                     circleColor = 'border-[#22C55E] bg-[#22C55E] text-white shadow-sm';
-                    textColor = 'text-gray-800';
+                    textColor = 'text-gray-800 font-bold';
+                    badgeStyle = 'text-emerald-700 bg-emerald-50 border border-emerald-100 font-bold';
                     checkIcon = <CheckIcon className="w-3.5 h-3.5 text-white stroke-[3.5]" />;
                   } else if (track.state === 'active') {
-                    circleColor = 'border-[#FF6B00] bg-white text-[#FF6B00] ring-4 ring-orange-50 shadow-sm';
-                    textColor = 'text-gray-900';
-                    checkIcon = <div className="h-2 w-2 rounded-full bg-[#FF6B00]" />;
+                    circleColor = 'border-[#FF6B00] bg-orange-500 text-white ring-4 ring-orange-100 shadow-md animate-pulse';
+                    textColor = 'text-[#FF6B00] font-black';
+                    badgeStyle = 'text-orange-700 bg-orange-50 border border-orange-200 font-black animate-pulse';
+                    checkIcon = <div className="h-2 w-2 rounded-full bg-white" />;
                   } else if (track.state === 'cancelled') {
                     circleColor = 'border-red-500 bg-red-500 text-white shadow-sm';
-                    textColor = 'text-gray-800';
-                    checkIcon = <span className="text-[10px] font-black">X</span>;
+                    textColor = 'text-red-700 font-bold';
+                    badgeStyle = 'text-red-700 bg-red-50 border border-red-100';
+                    checkIcon = <span className="text-[10px] font-black">✕</span>;
                   }
 
                   return (
@@ -535,7 +844,7 @@ const OrdersPage = () => {
 
                       {/* Date details */}
                       <div className="md:text-right flex-shrink-0">
-                        <span className="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-md">
+                        <span className={`text-[11px] px-2.5 py-1 rounded-md ${badgeStyle}`}>
                           {track.date}
                         </span>
                       </div>
@@ -621,7 +930,7 @@ const OrdersPage = () => {
                     <span className="text-2xl">📍</span>
                     <div className="text-left">
                       <span className="text-[13px] font-black text-gray-900 block leading-tight">{currentOrder.status}</span>
-                      <span className="text-[10px] font-bold text-gray-400 block mt-0.5">MG Road, Bengaluru</span>
+                      <span className="text-[10px] font-bold text-gray-400 block mt-0.5">{currentOrder.map?.address || currentOrder.addressLine || 'MG Road, Bengaluru'}</span>
                     </div>
                   </div>
                 )}

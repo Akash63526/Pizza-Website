@@ -1,5 +1,5 @@
 import axiosInstance from './axiosInstance';
-
+    
 export const adminApi = {
   getDashboardStats: async () => {
     const response = await axiosInstance.get('/admin/stats');

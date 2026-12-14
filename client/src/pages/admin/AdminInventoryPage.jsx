@@ -1,956 +1,1154 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { 
   PencilIcon, 
   PlusIcon, 
-  ExclamationTriangleIcon, 
+  TrashIcon,
   EnvelopeIcon, 
   CheckCircleIcon, 
   ArrowPathIcon,
   XMarkIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
+  ExclamationTriangleIcon,
+  FunnelIcon,
+  ChevronDownIcon,
+  ArrowTrendingUpIcon,
+  BellAlertIcon,
+  CheckIcon
 } from '@heroicons/react/24/outline';
+import { inventoryApi } from '../../api/inventoryApi';
+import { connectSocket, getSocket } from '../../services/socketService';
 
-const INITIAL_INGREDIENTS = [
-  {
-    id: 'ing-1',
-    name: 'Thin Crust',
-    category: 'Pizza Base',
-    stock: 18,
-    threshold: 20,
-    unit: 'units',
-    image: 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?q=80&w=120&auto=format&fit=crop',
-    history: [42, 38, 26, 18]
-  },
-  {
-    id: 'ing-2',
-    name: 'Regular Crust',
-    category: 'Pizza Base',
-    stock: 56,
-    threshold: 20,
-    unit: 'units',
-    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=120&auto=format&fit=crop',
-    history: [65, 62, 58, 56]
-  },
-  {
-    id: 'ing-3',
-    name: 'Pan Crust',
-    category: 'Pizza Base',
-    stock: 32,
-    threshold: 15,
-    unit: 'units',
-    image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?q=80&w=120&auto=format&fit=crop',
-    history: [45, 41, 35, 32]
-  },
-  {
-    id: 'ing-4',
-    name: 'Tomato Basil Sauce',
-    category: 'Sauce',
-    stock: 5.2,
-    threshold: 5,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1608797178974-15b35a61d121?q=80&w=120&auto=format&fit=crop',
-    history: [12.5, 9.8, 7.2, 5.2]
-  },
-  {
-    id: 'ing-5',
-    name: 'BBQ Sauce',
-    category: 'Sauce',
-    stock: 12,
-    threshold: 5,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=120&auto=format&fit=crop',
-    history: [15, 14.2, 13.1, 12]
-  },
-  {
-    id: 'ing-6',
-    name: 'Pesto Sauce',
-    category: 'Sauce',
-    stock: 7.5,
-    threshold: 5,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1582231375626-24111FA16160?q=80&w=120&auto=format&fit=crop',
-    history: [9.5, 8.8, 8.0, 7.5]
-  },
-  {
-    id: 'ing-7',
-    name: 'Mozzarella Cheese',
-    category: 'Cheese',
-    stock: 9.5,
-    threshold: 10,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1552767059-ce182ead6c1b?q=80&w=120&auto=format&fit=crop',
-    history: [25, 20, 14, 9.5]
-  },
-  {
-    id: 'ing-8',
-    name: 'Cheddar Cheese',
-    category: 'Cheese',
-    stock: 14,
-    threshold: 10,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1618164435735-413d3b066c9a?q=80&w=120&auto=format&fit=crop',
-    history: [18, 17, 15.5, 14]
-  },
-  {
-    id: 'ing-9',
-    name: 'Gluten Free Crust',
-    category: 'Pizza Base',
-    stock: 8,
-    threshold: 10,
-    unit: 'units',
-    image: 'https://images.unsplash.com/photo-1544982503-9f984c14501a?q=80&w=120&auto=format&fit=crop',
-    history: [18, 15, 12, 8]
-  },
-  {
-    id: 'ing-10',
-    name: 'Bell Peppers',
-    category: 'Veggies',
-    stock: 15,
-    threshold: 8,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1563565312870-98319f39bf8d?q=80&w=120&auto=format&fit=crop',
-    history: [20, 18, 16, 15]
-  },
-  {
-    id: 'ing-11',
-    name: 'Jalapenos',
-    category: 'Veggies',
-    stock: 2.1,
-    threshold: 5,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1588275524115-e3a2e2efe647?q=80&w=120&auto=format&fit=crop',
-    history: [8, 6.2, 4.5, 2.1]
-  },
-  {
-    id: 'ing-12',
-    name: 'Pepperoni',
-    category: 'Meat',
-    stock: 28,
-    threshold: 15,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1627564820949-0f044de38836?q=80&w=120&auto=format&fit=crop',
-    history: [35, 32, 30, 28]
-  },
-  {
-    id: 'ing-13',
-    name: 'Grilled Chicken',
-    category: 'Meat',
-    stock: 4.8,
-    threshold: 8,
-    unit: 'kg',
-    image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?q=80&w=120&auto=format&fit=crop',
-    history: [12, 10.5, 7.8, 4.8]
+// ─── Exhaustive Ingredient Project Images ─────────────────────────────────────
+const INGREDIENT_IMAGES = {
+  // Pizza Base / Crust
+  'classic hand tossed': '/images/Crust/Classic_Hand_Tossed.jpg',
+  'pan pizza': '/images/Crust/Pan_Pizza.jpg',
+  'stuffed crust': '/images/Crust/Stuffed_Crust.jpg',
+  'wheat thin crust': '/images/Crust/Wheat_Thin_Crust.jpg',
+  'cheese burst': '/images/Crust/chesse_Burst.jpg',
+  'standard pizza base': '/images/Crust/Classic_Hand_Tossed.jpg',
+  'thin crust': '/images/Crust/Wheat_Thin_Crust.jpg',
+  'regular crust': '/images/Crust/Classic_Hand_Tossed.jpg',
+  'pan crust': '/images/Crust/Pan_Pizza.jpg',
+  'gluten free crust': '/images/Crust/Wheat_Thin_Crust.jpg',
+
+  // Sauce
+  'tomato basil': '/images/Sauce/Tomato_Basil.jpg',
+  'tomato basil sauce': '/images/Sauce/Tomato_Basil.jpg',
+  'alfredo sauce': '/images/Sauce/Alfredo_Sauce.jpg',
+  'bbq sauce': '/images/Sauce/BBQ_Sauce.jpg',
+  'pesto sauce': '/images/Sauce/Pesto_Sauce.jpg',
+  'spicy arrabbiata': '/images/Sauce/Spicy_Arrabbiata.jpg',
+  'standard pizza sauce': '/images/Sauce/Tomato_Basil.jpg',
+  'pizza sauce': '/images/Sauce/Tomato_Basil.jpg',
+
+  // Cheese
+  'mozzarella': '/images/Cheese/Mozzarella.jpg',
+  'mozzarella cheese': '/images/Cheese/Mozzarella.jpg',
+  'cheddar': '/images/Cheese/Cheddar.jpg',
+  'cheddar cheese': '/images/Cheese/Cheddar.jpg',
+  'parmesan': '/images/Cheese/parmesan_cheese_1.jpg',
+  'extra cheese': '/images/Cheese/extra_cheese.jpg',
+  'vegan cheese': '/images/Cheese/Vegan.jpg',
+  'standard pizza cheese': '/images/Cheese/Mozzarella.jpg',
+
+  // Veggies
+  'paneer cubes': '/images/Veg Toppings/Paneer_Cubes.jpg',
+  'paneer': '/images/Veg Toppings/Paneer_Cubes.jpg',
+  'capsicum': '/images/Veg Toppings/Capsicum.jpg',
+  'bell peppers': '/images/Veg Toppings/Capsicum.jpg',
+  'onion': '/images/Veg Toppings/Onion.jpg',
+  'mushroom': '/images/Veg Toppings/Mushroom.jpg',
+  'sweet corn': '/images/Veg Toppings/Sweet_Corn.jpg',
+  'corn': '/images/Veg Toppings/Sweet_Corn.jpg',
+  'jalapeno': '/images/Veg Toppings/Jalapeno.jpg',
+  'jalapenos': '/images/Veg Toppings/Jalapeno.jpg',
+  'black olive': '/images/Veg Toppings/Black_Olive.jpg',
+  'black olives': '/images/Veg Toppings/Black_Olive.jpg',
+  'olives': '/images/Veg Toppings/Black_Olive.jpg',
+  'tomato': '/images/Veg Toppings/Tomato.jpg',
+  'spinach': '/images/Veg Toppings/Spinach.jpg',
+
+  // Meat
+  'pepper barbecue chicken chunks': '/images/Signature_Non-Veg_Pizzas/Pepper_Barbecue_Chicken.jpg',
+  'chicken sausage slices': '/images/Signature_Non-Veg_Pizzas/Keema_Do_Pyaza.jpg',
+  'grilled chicken strips': '/images/Garlic_Breads_and_Sides/Chicken_Wings.jpg',
+  'grilled chicken': '/images/Garlic_Breads_and_Sides/Chicken_Wings.jpg',
+  'chicken pepperoni': '/images/Signature_Non-Veg_Pizzas/Chicken_Pepperoni_Feast.jpg',
+  'pepperoni': '/images/Signature_Non-Veg_Pizzas/Chicken_Pepperoni_Feast.jpg',
+
+  // Sides
+  'garlic breadsticks': '/images/Garlic_Breads_and_Sides/Garlic_Breadsticks.jpg',
+  'garlic bread': '/images/Garlic_Breads_and_Sides/Garlic_Breadsticks.jpg',
+  'stuffed garlic bread': '/images/Garlic_Breads_and_Sides/Stuffed_Garlic_Bread.jpg',
+  'cheese garlic bread': '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg',
+  'cheesy garlic bread': '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg',
+  'french fries': '/images/Garlic_Breads_and_Sides/French_Fries.jpg',
+  'peri peri fries': '/images/Garlic_Breads_and_Sides/Peri_Peri_Fries.jpg',
+  'potato wedges': '/images/Garlic_Breads_and_Sides/Potato_Wedges.jpg',
+  'chicken wings': '/images/Garlic_Breads_and_Sides/Chicken_Wings.jpg',
+  'chicken nuggets': '/images/Garlic_Breads_and_Sides/Chicken_Nuggets.jpg',
+
+  // Beverages
+  'orange juice': '/images/Beverages/Orange_Juice.jpg',
+  'coca-cola': '/images/Beverages/Coco_cola.jpg',
+  'coke': '/images/Beverages/Coco_cola.jpg',
+  'pepsi': '/images/Beverages/Pepsi.jpg',
+  'sprite': '/images/Beverages/Sprite.jpg',
+  'cold coffee': '/images/Beverages/Cold_Coffee.jpg',
+  'iced tea': '/images/Beverages/Iced_Tea.jpg',
+  'fanta': '/images/Beverages/Fanta.jpg',
+
+  // Desserts
+  'choco lava cake': '/images/Desserts/Choco_Lava_Cake.jpg',
+  'brownie blast': '/images/Desserts/Brownie_Blast.jpg',
+  'cheesecake slice': '/images/Desserts/Cheesecake_Slice.jpg',
+  'chocolate mousse': '/images/Desserts/Chocolate_Mousse.jpg'
+};
+
+const getIngredientImage = (name, category, customImg) => {
+  if (customImg && customImg.trim() && !customImg.includes('unsplash.com/photo-1544982503')) {
+    return customImg;
   }
+  const key = (name || '').toLowerCase().trim();
+  if (INGREDIENT_IMAGES[key]) return INGREDIENT_IMAGES[key];
+  for (const [k, v] of Object.entries(INGREDIENT_IMAGES)) {
+    if (key.includes(k) || k.includes(key)) return v;
+  }
+  if (category === 'Beverages') return '/images/Beverages/Sprite.jpg';
+  if (category === 'Desserts') return '/images/Desserts/Choco_Lava_Cake.jpg';
+  if (category === 'Sides') return '/images/Garlic_Breads_and_Sides/Garlic_Breadsticks.jpg';
+  if (category === 'Pizza Base') return '/images/Crust/Classic_Hand_Tossed.jpg';
+  if (category === 'Sauce') return '/images/Sauce/Tomato_Basil.jpg';
+  if (category === 'Cheese') return '/images/Cheese/Mozzarella.jpg';
+  if (category === 'Veggies') return '/images/Veg Toppings/Paneer_Cubes.jpg';
+  if (category === 'Meat') return '/images/Signature_Non-Veg_Pizzas/Pepper_Barbecue_Chicken.jpg';
+  return '/images/Crust/Classic_Hand_Tossed.jpg';
+};
+
+const CATEGORIES_LIST = [
+  'Pizza Base',
+  'Sauce',
+  'Cheese',
+  'Veggies',
+  'Meat',
+  'Sides',
+  'Beverages',
+  'Desserts'
 ];
 
-import { inventoryApi } from '../../api/inventoryApi';
+const LIBRARY_PRESETS = [
+  { name: 'Sprite', category: 'Beverages', image: '/images/Beverages/Sprite.jpg' },
+  { name: 'Pepsi', category: 'Beverages', image: '/images/Beverages/Pepsi.jpg' },
+  { name: 'Coca-Cola', category: 'Beverages', image: '/images/Beverages/Coco_cola.jpg' },
+  { name: 'Orange Juice', category: 'Beverages', image: '/images/Beverages/Orange_Juice.jpg' },
+  { name: 'Cold Coffee', category: 'Beverages', image: '/images/Beverages/Cold_Coffee.jpg' },
+  { name: 'Fanta', category: 'Beverages', image: '/images/Beverages/Fanta.jpg' },
+  { name: 'Paneer Cubes', category: 'Veggies', image: '/images/Veg Toppings/Paneer_Cubes.jpg' },
+  { name: 'Capsicum', category: 'Veggies', image: '/images/Veg Toppings/Capsicum.jpg' },
+  { name: 'Onion', category: 'Veggies', image: '/images/Veg Toppings/Onion.jpg' },
+  { name: 'Mushroom', category: 'Veggies', image: '/images/Veg Toppings/Mushroom.jpg' },
+  { name: 'Sweet Corn', category: 'Veggies', image: '/images/Veg Toppings/Sweet_Corn.jpg' },
+  { name: 'Jalapeno', category: 'Veggies', image: '/images/Veg Toppings/Jalapeno.jpg' },
+  { name: 'Black Olive', category: 'Veggies', image: '/images/Veg Toppings/Black_Olive.jpg' },
+  { name: 'Mozzarella', category: 'Cheese', image: '/images/Cheese/Mozzarella.jpg' },
+  { name: 'Cheddar', category: 'Cheese', image: '/images/Cheese/Cheddar.jpg' },
+  { name: 'Parmesan', category: 'Cheese', image: '/images/Cheese/parmesan_cheese_1.jpg' },
+  { name: 'Classic Hand Tossed', category: 'Pizza Base', image: '/images/Crust/Classic_Hand_Tossed.jpg' },
+  { name: 'Pan Pizza', category: 'Pizza Base', image: '/images/Crust/Pan_Pizza.jpg' },
+  { name: 'Cheese Burst', category: 'Pizza Base', image: '/images/Crust/chesse_Burst.jpg' },
+  { name: 'Tomato Basil', category: 'Sauce', image: '/images/Sauce/Tomato_Basil.jpg' },
+  { name: 'Alfredo Sauce', category: 'Sauce', image: '/images/Sauce/Alfredo_Sauce.jpg' },
+  { name: 'Garlic Breadsticks', category: 'Sides', image: '/images/Garlic_Breads_and_Sides/Garlic_Breadsticks.jpg' },
+  { name: 'French Fries', category: 'Sides', image: '/images/Garlic_Breads_and_Sides/French_Fries.jpg' },
+  { name: 'Choco Lava Cake', category: 'Desserts', image: '/images/Desserts/Choco_Lava_Cake.jpg' },
+  { name: 'Brownie Blast', category: 'Desserts', image: '/images/Desserts/Brownie_Blast.jpg' },
+  { name: 'Barbecue Chicken', category: 'Meat', image: '/images/Signature_Non-Veg_Pizzas/Pepper_Barbecue_Chicken.jpg' },
+  { name: 'Chicken Pepperoni', category: 'Meat', image: '/images/Signature_Non-Veg_Pizzas/Chicken_Pepperoni_Feast.jpg' },
+];
+
+const DEFAULT_ACTIVITY = [
+  { id: 1, text: 'Tomato stock updated', time: '2 mins ago', dot: 'bg-orange-500' },
+  { id: 2, text: 'Cheese stock updated', time: '15 mins ago', dot: 'bg-orange-500' },
+  { id: 3, text: 'Pizza Sauce added', time: '1 hour ago', dot: 'bg-emerald-500' },
+  { id: 4, text: 'Flour stock used in order #1234', time: '2 hours ago', dot: 'bg-sky-500' },
+  { id: 5, text: 'Bell Pepper stock updated', time: '3 hours ago', dot: 'bg-emerald-500' }
+];
 
 const AdminInventoryPage = () => {
-  // --- States ---
   const [ingredients, setIngredients] = useState([]);
-  const [selectedIngId, setSelectedIngId] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  
-  // Modals & Action States
-  const [isAddStockOpen, setIsAddStockOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isAddNewModalOpen, setIsAddNewModalOpen] = useState(false);
-  
-  const [stockToAdd, setStockToAdd] = useState('10');
-  const [actionIngredient, setActionIngredient] = useState(null);
-  
-  // Email sending animation
-  const [isSendingEmail, setIsSendingEmail] = useState(false);
-  
-  // Toast notifications state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [stockStatusFilter, setStockStatusFilter] = useState('ALL'); // 'ALL', 'GOOD', 'LOW', 'CRITICAL'
+  const [limit, setLimit] = useState(6); // Default 6 items per view as in image
+  const [showAll, setShowAll] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
-  
-  // Edit Form Fields State
-  const [editFormData, setEditFormData] = useState({
+  const [activities, setActivities] = useState(DEFAULT_ACTIVITY);
+  const [lastSyncTime, setLastSyncTime] = useState(new Date());
+
+  // Modals state
+  const [isAddNewModalOpen, setIsAddNewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddStockOpen, setIsAddStockOpen] = useState(false);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [actionIngredient, setActionIngredient] = useState(null);
+
+  // Form states
+  const [stockToAdd, setStockToAdd] = useState('10');
+  const [imageInputMode, setImageInputMode] = useState('upload'); // 'upload', 'library', 'url'
+  const [formData, setFormData] = useState({
     name: '',
     category: 'Pizza Base',
-    stock: '',
-    threshold: '',
-    unit: 'units',
+    stock: '100',
+    threshold: '20',
+    unit: 'kg',
+    unitPrice: '10',
     image: ''
   });
+  const [alertEmail, setAlertEmail] = useState('inventory@pizzasprint.com');
 
-  const mapDbItemToFrontend = (item) => {
-    const name = item.name || item.itemName || '';
-    const match = INITIAL_INGREDIENTS.find(i => i.name.toLowerCase() === name.toLowerCase());
-    return {
-      ...item,
-      name,
-      image: item.image || (match ? match.image : 'https://images.unsplash.com/photo-1544982503-9f984c14501a?q=80&w=120&auto=format&fit=crop'),
-      unit: item.unit || (match ? match.unit : 'kg'),
-      history: item.history || (match ? match.history : [item.stock])
-    };
-  };
-
-  // --- Effect: Fetch from DB ---
-  useEffect(() => {
-    setLoading(true);
-    inventoryApi.getAllInventory()
-      .then(res => {
-        const data = res.data || [];
-        const mapped = data.map(mapDbItemToFrontend);
-        setIngredients(mapped);
-        if(mapped.length > 0) {
-          setSelectedIngId(mapped[0]._id || mapped[0].id);
-        }
-      })
-      .catch(err => {
-        showToast('Failed to load inventory', 'error');
-        setIngredients(INITIAL_INGREDIENTS);
-      })
-      .finally(() => setLoading(false));
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ show: true, message, type });
+    const timer = setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3500);
+    return () => clearTimeout(timer);
   }, []);
 
-  // --- Helper: Toast trigger ---
-  const showToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => {
-      setToast(prev => ({ ...prev, show: false }));
-    }, 3500);
+  const addActivity = (text, dot = 'bg-emerald-500') => {
+    setActivities(prev => [{ id: Date.now(), text, time: 'Just now', dot }, ...prev.slice(0, 5)]);
   };
 
-  // --- Active Selected Ingredient ---
-  const selectedIngredient = useMemo(() => {
-    return ingredients.find(ing => (ing._id || ing.id) === selectedIngId) || ingredients[0] || {};
-  }, [ingredients, selectedIngId]);
+  const handleFileChange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image file must be under 5MB', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (uploadEvent) => {
+      const dataUrl = uploadEvent.target && uploadEvent.target.result;
+      setFormData(prev => ({ ...prev, image: dataUrl }));
+      showToast('Image selected successfully!', 'success');
+    };
+    reader.readAsDataURL(file);
+  };
 
-  // --- Dynamic Category Counts ---
-  // A pizza buffer threshold of 10% for warning levels matches the reference image statuses
+  const mapDbItem = useCallback((item) => {
+    const name = item.itemName || item.name || '';
+    const category = item.category || 'Veggies';
+    const image = getIngredientImage(name, category, item.image);
+    return {
+      ...item,
+      id: item._id || item.id,
+      name,
+      itemName: name,
+      category,
+      stock: Number(item.stock) || 0,
+      threshold: Number(item.threshold) || 20,
+      unitPrice: Number(item.unitPrice) || 10,
+      unit: item.unit || (['Beverages', 'Sides', 'Desserts', 'Pizza Base'].includes(category) ? 'units' : 'kg'),
+      image
+    };
+  }, []);
+
+  const loadInventory = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await inventoryApi.getAllInventory();
+      const data = res.data || (Array.isArray(res) ? res : []);
+      if (Array.isArray(data) && data.length > 0) {
+        const mapped = data.map(mapDbItem);
+        setIngredients(mapped);
+        setLastSyncTime(new Date());
+      }
+    } catch (err) {
+      if (!silent) {
+        showToast('Could not load inventory from database', 'error');
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, [mapDbItem, showToast]);
+
+  // Polling and Socket connection
+  useEffect(() => {
+    loadInventory(false);
+
+    const pollInterval = setInterval(() => {
+      if (!document.hidden) {
+        loadInventory(true);
+      }
+    }, 8000);
+
+    let socket;
+    try {
+      socket = getSocket() || connectSocket();
+      if (socket) {
+        socket.emit('join_admin_room');
+        const handleUpdate = () => loadInventory(true);
+        socket.on('inventory_updated', handleUpdate);
+        socket.on('admin_order_update', handleUpdate);
+        socket.on('order_created', handleUpdate);
+      }
+    } catch (e) {
+      console.warn('Socket connection note:', e);
+    }
+
+    return () => {
+      clearInterval(pollInterval);
+      if (socket) {
+        socket.off('inventory_updated');
+        socket.off('admin_order_update');
+        socket.off('order_created');
+      }
+    };
+  }, [loadInventory]);
+
+  // Category stats calculation
   const categoryStats = useMemo(() => {
-    const categories = ['Pizza Base', 'Sauce', 'Cheese', 'Veggies', 'Meat'];
     const stats = {};
-    
-    categories.forEach(cat => {
+    CATEGORIES_LIST.forEach(cat => {
       stats[cat] = { total: 0, low: 0 };
     });
-
-    ingredients.forEach(ing => {
-      if (stats[ing.category]) {
-        stats[ing.category].total += 1;
-        const isLow = ing.stock <= ing.threshold * 1.1;
-        if (isLow) {
-          stats[ing.category].low += 1;
-        }
+    ingredients.forEach(item => {
+      const cat = item.category || 'Veggies';
+      if (!stats[cat]) stats[cat] = { total: 0, low: 0 };
+      stats[cat].total += 1;
+      if (item.stock <= item.threshold) {
+        stats[cat].low += 1;
       }
     });
-
-    // Seed defaults to match image values if database is empty/standard
-    return {
-      'Pizza Base': { total: Math.max(8, stats['Pizza Base']?.total || 0), low: stats['Pizza Base']?.low ?? 2 },
-      'Sauce': { total: Math.max(6, stats['Sauce']?.total || 0), low: stats['Sauce']?.low ?? 1 },
-      'Cheese': { total: Math.max(7, stats['Cheese']?.total || 0), low: stats['Cheese']?.low ?? 0 },
-      'Veggies': { total: Math.max(12, stats['Veggies']?.total || 0), low: stats['Veggies']?.low ?? 3 },
-      'Meat': { total: Math.max(9, stats['Meat']?.total || 0), low: stats['Meat']?.low ?? 2 }
-    };
+    return stats;
   }, [ingredients]);
 
-  // --- Filtered Ingredients List ---
+  // Filtered ingredients
   const filteredIngredients = useMemo(() => {
-    return ingredients.filter(ing => 
-      ing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ing.category.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [ingredients, searchQuery]);
+    return ingredients.filter(item => {
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+      const matchesCategory = selectedCategory === 'ALL' || item.category === selectedCategory;
+      
+      let matchesStatus = true;
+      if (stockStatusFilter === 'GOOD') {
+        matchesStatus = item.stock > item.threshold;
+      } else if (stockStatusFilter === 'LOW') {
+        matchesStatus = item.stock <= item.threshold && item.stock > 0;
+      } else if (stockStatusFilter === 'CRITICAL') {
+        matchesStatus = item.stock <= item.threshold * 0.5;
+      }
 
-  // --- Handler: Open Add Stock Modal ---
-  const handleOpenAddStock = (ing, e) => {
-    if (e) e.stopPropagation();
-    setActionIngredient(ing);
-    setStockToAdd('10');
-    setIsAddStockOpen(true);
+      return matchesSearch && matchesCategory && matchesStatus;
+    });
+  }, [ingredients, searchQuery, selectedCategory, stockStatusFilter]);
+
+  // Displayed slice (settled limit)
+  const displayedIngredients = useMemo(() => {
+    if (showAll) return filteredIngredients;
+    return filteredIngredients.slice(0, limit);
+  }, [filteredIngredients, showAll, limit]);
+
+  // Stock status counts
+  const overallHealthyCount = useMemo(() => {
+    return ingredients.filter(i => i.stock > i.threshold).length;
+  }, [ingredients]);
+
+  const overallStockPercent = useMemo(() => {
+    if (ingredients.length === 0) return 100;
+    return Math.round((overallHealthyCount / ingredients.length) * 100);
+  }, [overallHealthyCount, ingredients.length]);
+
+  const lowStockCount = useMemo(() => {
+    return ingredients.filter(i => i.stock <= i.threshold).length;
+  }, [ingredients]);
+
+  const criticalCount = useMemo(() => {
+    return ingredients.filter(i => i.stock <= i.threshold * 0.5).length;
+  }, [ingredients]);
+
+  // Handlers
+  const handleOpenAddNew = () => {
+    setImageInputMode('upload');
+    setFormData({
+      name: '',
+      category: 'Pizza Base',
+      stock: '100',
+      threshold: '20',
+      unit: 'kg',
+      unitPrice: '10',
+      image: ''
+    });
+    setIsAddNewModalOpen(true);
   };
 
-  // --- Handler: Execute Add Stock ---
-  const handleExecuteAddStock = async (e) => {
+  const handleExecuteAddNew = async (e) => {
     e.preventDefault();
-    if (!actionIngredient) return;
-    const qty = parseFloat(stockToAdd);
-    if (isNaN(qty) || qty <= 0) {
-      showToast('Please enter a valid positive quantity.', 'error');
+    if (!formData.name.trim()) {
+      showToast('Item name is required', 'error');
+      return;
+    }
+    const stockVal = parseFloat(formData.stock);
+    const thresholdVal = parseFloat(formData.threshold);
+    if (isNaN(stockVal) || stockVal < 0 || isNaN(thresholdVal) || thresholdVal < 0) {
+      showToast('Please enter valid numeric stock and threshold values', 'error');
       return;
     }
 
     try {
-      const updatedItem = await inventoryApi.updateStockItem(actionIngredient._id || actionIngredient.id, {
-        stock: actionIngredient.stock + qty
-      });
+      const resolvedImg = getIngredientImage(formData.name.trim(), formData.category, formData.image);
+      const payload = {
+        itemName: formData.name.trim(),
+        category: formData.category,
+        stock: stockVal,
+        threshold: thresholdVal,
+        unitPrice: parseFloat(formData.unitPrice) || 10,
+        unit: formData.unit,
+        image: resolvedImg
+      };
 
-      setIngredients(prev => prev.map(ing => {
-        if ((ing._id || ing.id) === (actionIngredient._id || actionIngredient.id)) {
-          return {
-            ...ing,
-            stock: updatedItem.data.stock
-          };
-        }
-        return ing;
-      }));
-      showToast(`Added ${qty} ${actionIngredient.unit} to ${actionIngredient.name}!`, 'success');
-      setIsAddStockOpen(false);
+      const res = await inventoryApi.addStockItem(payload);
+      const newItem = mapDbItem(res.data || res);
+      setIngredients(prev => [newItem, ...prev]);
+      addActivity(`${newItem.name} added to inventory`, 'bg-emerald-500');
+      showToast(`Added ${newItem.name} to inventory!`, 'success');
+      setIsAddNewModalOpen(false);
     } catch (err) {
-      showToast('Failed to add stock', 'error');
+      showToast('Failed to add new ingredient item', 'error');
     }
   };
 
-  // --- Handler: Open Edit Modal ---
   const handleOpenEdit = (ing, e) => {
     if (e) e.stopPropagation();
     setActionIngredient(ing);
-    setEditFormData({
+    setImageInputMode(ing.image ? 'library' : 'upload');
+    setFormData({
       name: ing.name,
       category: ing.category,
       stock: ing.stock.toString(),
       threshold: ing.threshold.toString(),
       unit: ing.unit,
-      image: ing.image
+      unitPrice: (ing.unitPrice || 10).toString(),
+      image: ing.image || ''
     });
     setIsEditModalOpen(true);
   };
 
-  // --- Handler: Execute Edit ---
   const handleExecuteEdit = async (e) => {
     e.preventDefault();
     if (!actionIngredient) return;
-
-    const stockVal = parseFloat(editFormData.stock);
-    const thresholdVal = parseFloat(editFormData.threshold);
-
-    if (!editFormData.name.trim()) {
-      showToast('Name is required.', 'error');
-      return;
-    }
-    if (isNaN(stockVal) || stockVal < 0 || isNaN(thresholdVal) || thresholdVal < 0) {
-      showToast('Stock and Threshold must be valid numbers.', 'error');
+    const stockVal = parseFloat(formData.stock);
+    const thresholdVal = parseFloat(formData.threshold);
+    if (!formData.name.trim() || isNaN(stockVal) || isNaN(thresholdVal)) {
+      showToast('Please enter valid inputs', 'error');
       return;
     }
 
     try {
+      const resolvedImg = getIngredientImage(formData.name.trim(), formData.category, formData.image);
       const payload = {
-        itemName: editFormData.name.trim(),
-        category: editFormData.category,
+        itemName: formData.name.trim(),
+        category: formData.category,
         stock: stockVal,
         threshold: thresholdVal,
-        unitPrice: actionIngredient.unitPrice || 10
+        unitPrice: parseFloat(formData.unitPrice) || 10,
+        unit: formData.unit,
+        image: resolvedImg
       };
-      
-      const updatedItem = await inventoryApi.updateStockItem(actionIngredient._id || actionIngredient.id, payload);
-      const mappedItem = mapDbItemToFrontend(updatedItem.data);
 
-      setIngredients(prev => prev.map(ing => {
-        if ((ing._id || ing.id) === (actionIngredient._id || actionIngredient.id)) {
-          return mappedItem;
-        }
-        return ing;
-      }));
+      const res = await inventoryApi.updateStockItem(actionIngredient.id, payload);
+      const updated = mapDbItem(res.data || res);
 
-      showToast(`Successfully updated ${editFormData.name}!`, 'success');
+      setIngredients(prev => prev.map(i => i.id === actionIngredient.id ? updated : i));
+      addActivity(`${updated.name} updated`, 'bg-orange-500');
+      showToast(`Updated ${updated.name} successfully!`, 'success');
       setIsEditModalOpen(false);
     } catch (err) {
       showToast('Failed to update ingredient', 'error');
     }
   };
 
-  // --- Handler: Open Add New Modal ---
-  const handleOpenAddNew = () => {
-    setEditFormData({
-      name: '',
-      category: 'Pizza Base',
-      stock: '20',
-      threshold: '15',
-      unit: 'units',
-      image: ''
-    });
-    setIsAddNewModalOpen(true);
+  const handleOpenAddStock = (ing, e) => {
+    if (e) e.stopPropagation();
+    setActionIngredient(ing);
+    setStockToAdd('25');
+    setIsAddStockOpen(true);
   };
 
-  // --- Handler: Execute Add New ---
-  const handleExecuteAddNew = async (e) => {
+  const handleExecuteAddStock = async (e) => {
     e.preventDefault();
-    const stockVal = parseFloat(editFormData.stock);
-    const thresholdVal = parseFloat(editFormData.threshold);
-
-    if (!editFormData.name.trim()) {
-      showToast('Name is required.', 'error');
-      return;
-    }
-    if (isNaN(stockVal) || stockVal < 0 || isNaN(thresholdVal) || thresholdVal < 0) {
-      showToast('Stock and Threshold must be valid positive numbers.', 'error');
+    if (!actionIngredient) return;
+    const addVal = parseFloat(stockToAdd);
+    if (isNaN(addVal) || addVal <= 0) {
+      showToast('Enter a positive quantity to restock', 'error');
       return;
     }
 
     try {
-      const payload = {
-        itemName: editFormData.name.trim(),
-        category: editFormData.category,
-        stock: stockVal,
-        threshold: thresholdVal,
-        unitPrice: 10
-      };
-
-      const newItemResponse = await inventoryApi.addStockItem(payload);
-      const mappedItem = mapDbItemToFrontend(newItemResponse.data);
+      const newStock = actionIngredient.stock + addVal;
+      await inventoryApi.updateStockItem(actionIngredient.id, { stock: newStock });
       
-      setIngredients(prev => [mappedItem, ...prev]);
-      setSelectedIngId(mappedItem._id || mappedItem.id);
-      showToast(`Added new ingredient: ${mappedItem.name}!`, 'success');
-      setIsAddNewModalOpen(false);
+      setIngredients(prev => prev.map(i => i.id === actionIngredient.id ? { ...i, stock: newStock } : i));
+      addActivity(`Restocked +${addVal} ${actionIngredient.unit} of ${actionIngredient.name}`, 'bg-emerald-500');
+      showToast(`Added +${addVal} ${actionIngredient.unit} to ${actionIngredient.name}!`, 'success');
+      setIsAddStockOpen(false);
     } catch (err) {
-      showToast('Failed to add new ingredient', 'error');
+      showToast('Failed to restock item', 'error');
     }
   };
 
-  // --- Handler: Send Alert Email Trigger ---
-  const handleSendEmail = () => {
-    setIsSendingEmail(true);
-    setTimeout(() => {
-      setIsSendingEmail(false);
-      showToast(`Alert email for ${selectedIngredient.name} successfully sent to inventory team!`, 'success');
-    }, 1500);
+  const handleQuickAdd = async (ing, amount, e) => {
+    if (e) e.stopPropagation();
+    try {
+      const newStock = ing.stock + amount;
+      await inventoryApi.updateStockItem(ing.id, { stock: newStock });
+      setIngredients(prev => prev.map(i => i.id === ing.id ? { ...i, stock: newStock } : i));
+      addActivity(`Quick restocked +${amount} ${ing.unit} of ${ing.name}`, 'bg-emerald-500');
+      showToast(`Quick added +${amount} to ${ing.name}!`, 'success');
+    } catch (err) {
+      showToast('Quick restock failed', 'error');
+    }
   };
 
-  // --- SVG Chart Calculations ---
-  // Renders a fully reactive SVG line chart mapping historical coordinate markers
-  const chartCoordinates = useMemo(() => {
-    const history = selectedIngredient?.history || [0, 0, 0, 0];
-    const maxVal = Math.max(...history, selectedIngredient?.threshold || 10, 10);
-    
-    // Viewport: 400 width x 200 height
-    // Margin Top: 30, Margin Bottom: 40, Height: 130
-    return history.map((val, idx) => {
-      const x = 50 + idx * 100;
-      // Scaled Y coordinate from Y-max bounds
-      const y = 200 - 40 - (val / maxVal) * 120;
-      return { x, y, val };
-    });
-  }, [selectedIngredient]);
+  const handleDeleteItem = async (ing, e) => {
+    if (e) e.stopPropagation();
+    if (!window.confirm(`Are you sure you want to delete "${ing.name}" from inventory?`)) return;
+    try {
+      await inventoryApi.deleteStockItem(ing.id);
+      setIngredients(prev => prev.filter(i => i.id !== ing.id));
+      addActivity(`Deleted ${ing.name} from inventory`, 'bg-red-500');
+      showToast(`Removed ${ing.name}`, 'success');
+    } catch (err) {
+      showToast('Failed to delete item', 'error');
+    }
+  };
 
-  const svgLinePath = useMemo(() => {
-    if (chartCoordinates.length === 0) return '';
-    return chartCoordinates.reduce((path, pt, idx) => {
-      return idx === 0 ? `M ${pt.x} ${pt.y}` : `${path} L ${pt.x} ${pt.y}`;
-    }, '');
-  }, [chartCoordinates]);
-
-  // --- Ingredient Threshold Warning status ---
-  const isIngredientLow = selectedIngredient.stock <= selectedIngredient.threshold * 1.1;
-  const restockSuggestion = Math.max(0, Math.ceil(selectedIngredient.threshold - selectedIngredient.stock));
+  const handleSaveAlertEmail = (e) => {
+    e.preventDefault();
+    showToast(`Email alerts configured for ${alertEmail}`, 'success');
+    setIsEmailModalOpen(false);
+  };
 
   return (
-    <div className="bg-[#FAFCFE] min-h-screen pb-12 text-slate-700 animate-in fade-in duration-300">
+    <div className="bg-[#F8FAFC] min-h-screen pb-16 font-sans">
+      
       {/* Toast Notification */}
       {toast.show && (
-        <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-4 rounded-2xl shadow-xl border text-sm font-semibold transition-all duration-300 transform scale-100 ${
+        <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-semibold transition-all animate-in slide-in-from-bottom-2 duration-200 ${
           toast.type === 'success' 
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-100' 
-            : 'bg-red-50 text-red-800 border-red-100'
-        } animate-bounce`}>
-          <CheckCircleIcon className={`h-6 w-6 ${toast.type === 'success' ? 'text-emerald-500' : 'text-red-500'}`} />
+            ? 'bg-white text-emerald-800 border-emerald-100 shadow-emerald-100' 
+            : toast.type === 'error'
+            ? 'bg-red-50 text-red-800 border-red-100 shadow-red-100'
+            : 'bg-orange-50 text-orange-800 border-orange-100 shadow-orange-100'
+        }`}>
+          {toast.type === 'success' ? (
+            <CheckCircleIcon className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+          ) : (
+            <ExclamationTriangleIcon className="w-5 h-5 text-orange-500 flex-shrink-0" />
+          )}
           <span>{toast.message}</span>
         </div>
       )}
 
-      {/* Main Header Wrapper */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight">Inventory Overview</h1>
-          <p className="text-xs text-slate-400 mt-1">Monitor, adjust thresholds, and dispatch restock alert emails.</p>
-        </div>
-        <button
-          onClick={handleOpenAddNew}
-          className="bg-gradient-to-r from-[#FF4C00] to-[#FF6B00] hover:from-[#E03E00] hover:to-[#FF5C00] text-white font-extrabold text-xs px-6 py-3 rounded-2xl shadow-lg shadow-orange-100 transition-all duration-200 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <PlusIcon className="w-5 h-5 stroke-[2.5]" />
-          <span>Add New Item</span>
-        </button>
-      </div>
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
 
-      {/* 5-Column Category Summary Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-        {Object.entries(categoryStats).map(([catName, stats]) => (
-          <div 
-            key={catName}
-            className="bg-white rounded-3xl p-5 border border-slate-100/80 shadow-sm hover:shadow-md hover:border-orange-100/50 transition-all duration-200 flex flex-col justify-between"
-          >
-            <div>
-              <p className="text-gray-400 font-bold text-[11px] uppercase tracking-wider">{catName}</p>
-              <p className="text-3xl font-black text-slate-800 mt-1">{stats.total} <span className="text-xs font-semibold text-gray-400">Items</span></p>
-            </div>
-            <div className="mt-3">
-              <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg ${
-                stats.low > 0 
-                  ? 'text-[#FF4C00] bg-orange-50/70 border border-orange-100/30' 
-                  : 'text-emerald-600 bg-emerald-50/70 border border-emerald-100/30'
-              }`}>
-                {stats.low} Low Stock
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Main Ingredient Database Container */}
-      <div className="bg-white rounded-3xl border border-slate-100/80 shadow-sm p-6 mb-8">
-        <div className="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
-          <div className="relative">
-            <span className="text-slate-800 font-black text-md tracking-tight pb-3.5 border-b-3 border-[#FF4C00] relative z-10 select-none">
-              All Ingredients
-            </span>
-          </div>
-          {/* Table Search Input */}
-          <div className="relative w-64 hidden sm:block">
-            <span className="absolute inset-y-0 left-2.5 flex items-center pointer-events-none text-slate-400">
-              <MagnifyingGlassIcon className="h-4 w-4" />
-            </span>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search in table..."
-              className="w-full bg-slate-50/60 text-xs pl-8 pr-3 py-1.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-            />
-          </div>
-        </div>
-
-        {/* Scrollable Table Viewport */}
-        <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-100">
-                <th className="text-xs font-extrabold uppercase text-slate-400 tracking-wider py-3.5 px-4">Ingredient</th>
-                <th className="text-xs font-extrabold uppercase text-slate-400 tracking-wider py-3.5 px-4">Category</th>
-                <th className="text-xs font-extrabold uppercase text-slate-400 tracking-wider py-3.5 px-4">Stock Qty</th>
-                <th className="text-xs font-extrabold uppercase text-slate-400 tracking-wider py-3.5 px-4">Threshold</th>
-                <th className="text-xs font-extrabold uppercase text-slate-400 tracking-wider py-3.5 px-4">Status</th>
-                <th className="text-xs font-extrabold uppercase text-slate-400 tracking-wider py-3.5 px-4 text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50/50">
-              {filteredIngredients.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="text-center py-10 text-slate-400 text-sm">
-                    No ingredients found matching your search.
-                  </td>
-                </tr>
-              ) : (
-                filteredIngredients.map((ing) => {
-                  const isLow = ing.stock <= ing.threshold * 1.1;
-                  const isSelected = ing.id === selectedIngId;
-                  
-                  return (
-                    <tr 
-                      key={ing._id || ing.id}
-                      onClick={() => setSelectedIngId(ing._id || ing.id)}
-                      className={`group hover:bg-[#FFFBF9]/40 cursor-pointer transition-all duration-150 ${
-                        isSelected ? 'bg-[#FFF6F1]/60 font-semibold border-l-4 border-l-[#FF4C00]' : ''
-                      }`}
-                    >
-                      {/* Ingredient Cell */}
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-2xl overflow-hidden border border-slate-100 shadow-sm bg-slate-50 flex-shrink-0 flex items-center justify-center">
-                            <img 
-                              src={ing.image} 
-                              alt={ing.name} 
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
-                              onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=120&auto=format&fit=crop" }}
-                            />
-                          </div>
-                          <span className="text-sm font-bold text-slate-800">{ing.name}</span>
-                        </div>
-                      </td>
-                      {/* Category Cell */}
-                      <td className="py-3 px-4 text-sm text-slate-500 font-medium">
-                        {ing.category}
-                      </td>
-                      {/* Stock Qty Cell */}
-                      <td className="py-3 px-4 text-sm font-black text-slate-800">
-                        {ing.stock} <span className="text-[10px] font-bold text-slate-400 ml-0.5">{ing.unit}</span>
-                      </td>
-                      {/* Threshold Cell */}
-                      <td className="py-3 px-4 text-sm font-bold text-slate-500">
-                        {ing.threshold} <span className="text-[10px] font-bold text-slate-400 ml-0.5">{ing.unit}</span>
-                      </td>
-                      {/* Status Badge Cell */}
-                      <td className="py-3 px-4">
-                        <span className={`text-[10px] font-black tracking-wide px-3 py-1 rounded-full border ${
-                          isLow 
-                            ? 'bg-orange-50/70 border-orange-100 text-[#FF4C00]' 
-                            : 'bg-emerald-50/70 border-emerald-100 text-emerald-700'
-                        }`}>
-                          {isLow ? 'Low Stock' : 'In Stock'}
-                        </span>
-                      </td>
-                      {/* Action Cell */}
-                      <td className="py-3 px-4 text-center">
-                        <div className="flex items-center justify-center gap-1">
-                          <button
-                            onClick={(e) => handleOpenEdit(ing, e)}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors"
-                            title="Edit Item details"
-                          >
-                            <PencilIcon className="h-4.5 w-4.5 stroke-[2.2]" />
-                          </button>
-                          <button
-                            onClick={(e) => handleOpenAddStock(ing, e)}
-                            className="p-1.5 rounded-lg hover:bg-orange-50 text-slate-400 hover:text-[#FF4C00] transition-colors"
-                            title="Quick Add Stock"
-                          >
-                            <PlusIcon className="h-4.5 w-4.5 stroke-[2.2]" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* View All center link trigger */}
-        <div className="border-t border-slate-50 mt-6 pt-5 flex justify-center">
-          <button 
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              showToast("Displaying all catalog ingredients", "info");
-            }}
-            className="border border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white px-8 py-3 rounded-2xl text-xs font-black tracking-wider uppercase transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-          >
-            <span>View All Ingredients</span>
-            <span className="font-extrabold text-[10px] select-none">&gt;</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom 3-Column Interactive Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Column 1: Low Stock Alerts */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col justify-between min-h-[380px] shadow-[0_10px_30px_rgba(0,0,0,0.01)]">
+        {/* ── Header ── */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-7">
           <div>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-[17px] font-black text-slate-800 tracking-tight">Low Stock Alerts</h3>
-              <button 
-                type="button"
-                onClick={() => showToast("Showing all low stock reports", "info")}
-                className="text-xs font-bold text-slate-400 hover:text-slate-600 border border-slate-100 px-3 py-1 rounded-xl bg-white shadow-sm active:scale-95 transition-all"
-              >
-                View All
-              </button>
-            </div>
-
-            <div className="space-y-5">
-              {/* Progress Bar */}
-              <div>
-                <div className="flex justify-between items-center text-xs font-extrabold text-slate-600 mb-2">
-                  <span>Overall Stock Status</span>
-                  <span className="text-[#FF4C00]">{ingredients.length > 0 ? Math.round((ingredients.filter(ing => ing.stock > ing.threshold).length / ingredients.length) * 100) : 68}%</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                  <div 
-                    className="bg-[#10B981] h-full rounded-full transition-all duration-500" 
-                    style={{ width: `${ingredients.length > 0 ? Math.round((ingredients.filter(ing => ing.stock > ing.threshold).length / ingredients.length) * 100) : 68}%` }} 
-                  />
-                </div>
-              </div>
-
-              {/* Alert Status Banner */}
-              <div className="bg-[#ECFDF5] border border-[#A7F3D0]/30 rounded-2xl p-4.5 text-left">
-                <span className="text-xs font-extrabold text-[#059669] block">
-                  You have {ingredients.filter(ing => ing.stock <= ing.threshold).length} ingredients low in stock
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-[28px] sm:text-[32px] font-black text-slate-900 tracking-tight">
+                Inventory Overview
+              </h1>
+              <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
-              </div>
-
-              {/* Critical Alerts */}
-              <div className="text-left pt-1">
-                <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest">Critical Alerts</h4>
-                <p className="text-sm font-bold text-slate-800 mt-1">
-                  {ingredients.filter(ing => ing.stock <= ing.threshold * 0.5).length} items need immediate attention
-                </p>
+                Live Sync
               </div>
             </div>
+            <p className="text-xs sm:text-[13px] font-semibold text-slate-400 mt-1">
+              Live synchronized inventory. Stocks decrement in real-time as orders are placed.
+            </p>
           </div>
 
-          <button
-            onClick={handleOpenAddNew}
-            className="w-full border border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white h-[56px] rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all cursor-pointer mt-6"
-          >
-            <PlusIcon className="w-5 h-5 text-[#FF4C00] stroke-[2.2] flex-shrink-0" />
-            <div className="text-left leading-tight">
-              <span className="text-xs font-black block">Add New</span>
-              <span className="text-[10px] font-bold text-slate-400 block mt-0.5">Ingredient</span>
-            </div>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => loadInventory(false)}
+              disabled={loading}
+              className="bg-white border border-slate-200 hover:border-orange-300 text-slate-700 hover:text-orange-600 px-4 py-2.5 rounded-2xl text-xs font-black transition-all shadow-xs active:scale-95 flex items-center gap-2 cursor-pointer"
+            >
+              <ArrowPathIcon className={`w-4 h-4 ${loading ? 'animate-spin text-orange-500' : ''}`} />
+              Refresh
+            </button>
+            <button
+              onClick={handleOpenAddNew}
+              className="bg-gradient-to-r from-[#FF4C00] to-[#FF6B00] hover:from-[#e04300] hover:to-[#e66000] text-white font-black text-[13px] px-6 py-3 rounded-2xl shadow-md shadow-orange-500/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <PlusIcon className="w-5 h-5 stroke-[3]" />
+              <span>+ Add New Item</span>
+            </button>
+          </div>
         </div>
 
-        {/* Column 2: Stock Trend Overview */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col justify-between min-h-[380px] shadow-[0_10px_30px_rgba(0,0,0,0.01)]">
-          <div>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-[17px] font-black text-slate-800 tracking-tight">Stock Trend Overview</h3>
-              <button 
-                type="button"
-                onClick={() => showToast("Opening stock trends report", "info")}
-                className="text-xs font-bold text-slate-400 hover:text-slate-600 border border-slate-100 px-3 py-1 rounded-xl bg-white shadow-sm active:scale-95 transition-all"
+        {/* ── Category Cards Row ── */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 mb-8">
+          {['Pizza Base', 'Sauce', 'Cheese', 'Veggies', 'Meat'].map((cat) => {
+            const stat = categoryStats[cat] || { total: 0, low: 0 };
+            const isSelected = selectedCategory === cat;
+            return (
+              <div
+                key={cat}
+                onClick={() => setSelectedCategory(isSelected ? 'ALL' : cat)}
+                className={`bg-white rounded-3xl p-5 border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between h-[126px] ${
+                  isSelected 
+                    ? 'border-[#FF4C00] shadow-md shadow-orange-500/10 ring-2 ring-orange-200/50' 
+                    : 'border-slate-100 hover:border-slate-200 shadow-sm hover:shadow-md'
+                }`}
               >
-                View Report
-              </button>
-            </div>
-
-            <div className="text-left mb-5">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Stock Movement (Last 7 Days)</span>
-              
-              {/* Three Stat Boxes */}
-              <div className="flex gap-3 mt-3">
-                <div className="bg-[#FAFBFD] border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.01)] rounded-2xl py-3.5 px-2 text-center flex-1">
-                  <span className="text-[11px] font-bold text-slate-400 block mb-0.5">Added</span>
-                  <span className="text-2xl font-black text-[#10B981] block">24</span>
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                    {cat.toUpperCase()}
+                  </p>
+                  <p className="text-2xl sm:text-[28px] font-black text-slate-900 mt-0.5 leading-none">
+                    {stat.total}{' '}
+                    <span className="text-[11px] font-bold text-slate-400 ml-0.5">Items</span>
+                  </p>
                 </div>
-                <div className="bg-[#FAFBFD] border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.01)] rounded-2xl py-3.5 px-2 text-center flex-1">
-                  <span className="text-[11px] font-bold text-slate-400 block mb-0.5">Used</span>
-                  <span className="text-2xl font-black text-[#FF6B00] block">18</span>
-                </div>
-                <div className="bg-[#FAFBFD] border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.01)] rounded-2xl py-3.5 px-2 text-center flex-1">
-                  <span className="text-[11px] font-bold text-slate-400 block mb-0.5">Wasted</span>
-                  <span className="text-2xl font-black text-[#EF4444] block">2</span>
+                <div>
+                  <span className={`inline-block text-[10.5px] font-black px-2.5 py-0.5 rounded-full border ${
+                    stat.low > 0
+                      ? 'bg-orange-50 text-orange-600 border-orange-200'
+                      : 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]/60'
+                  }`}>
+                    {stat.low} Low Stock
+                  </span>
                 </div>
               </div>
+            );
+          })}
+        </div>
+
+        {/* Category Pill Sub-bar (for Sides, Beverages, Desserts and All) */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
+          <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1 mr-1">
+            <FunnelIcon className="w-3.5 h-3.5" /> Filter:
+          </span>
+          <button
+            onClick={() => setSelectedCategory('ALL')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              selectedCategory === 'ALL'
+                ? 'bg-[#FF4C00] text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            All Categories ({ingredients.length})
+          </button>
+          {CATEGORIES_LIST.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                selectedCategory === cat
+                  ? 'bg-[#FF4C00] text-white shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              {cat} ({categoryStats[cat]?.total || 0})
+            </button>
+          ))}
+        </div>
+
+        {/* ── Main Database Table Container ── */}
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_15px_40px_rgba(0,0,0,0.02)] p-6 sm:p-7 mb-8">
+          
+          {/* Table Header: Title & Search */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <h2 className="text-[18px] sm:text-[20px] font-black text-slate-900 tracking-tight">
+                All Ingredients
+              </h2>
+              <span className="bg-slate-100 text-slate-700 text-xs font-black px-2.5 py-0.5 rounded-full">
+                {filteredIngredients.length}
+              </span>
+              {selectedCategory !== 'ALL' && (
+                <span className="text-xs font-black text-[#FF4C00] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md flex items-center gap-1">
+                  {selectedCategory}
+                  <button onClick={() => setSelectedCategory('ALL')} className="hover:text-red-600 font-bold ml-1">✕</button>
+                </span>
+              )}
             </div>
 
-            {/* Quick Filters */}
-            <div className="text-left mt-5">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Quick Filters</span>
-              <div className="flex flex-wrap gap-2.5">
-                <button 
-                  type="button"
-                  onClick={() => showToast("Filtering: All items", "info")}
-                  className="px-4 py-2 rounded-xl text-xs font-black border border-[#FF6B00] text-[#FF6B00] bg-[#FFF5F0]"
+            {/* Search Input & Limit selector */}
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="relative flex-grow sm:w-64">
+                <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 stroke-2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search in table..."
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                />
+                {searchQuery && (
+                  <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <XMarkIcon className="w-3.5 h-3.5 stroke-2" />
+                  </button>
+                )}
+              </div>
+
+              {/* Limit selector */}
+              <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-2xl p-1 text-xs font-bold">
+                <span className="text-[10px] uppercase font-black text-slate-400 px-1.5">Limit:</span>
+                {[6, 12, 24].map((num) => (
+                  <button
+                    key={num}
+                    onClick={() => { setLimit(num); setShowAll(false); }}
+                    className={`px-2 py-1 rounded-xl transition-all cursor-pointer ${
+                      !showAll && limit === num
+                        ? 'bg-[#FF4C00] text-white font-black shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setShowAll(true)}
+                  className={`px-2 py-1 rounded-xl transition-all cursor-pointer ${
+                    showAll
+                      ? 'bg-[#FF4C00] text-white font-black shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
                 >
                   All
                 </button>
-                <button 
-                  type="button"
-                  onClick={() => showToast("Filtering: Good stock items", "info")}
-                  className="px-4 py-2 rounded-xl text-xs font-black border border-slate-100 text-slate-500 bg-white hover:border-slate-200"
-                >
-                  Good
-                </button>
-                <button 
-                  type="button"
-                  onClick={() => showToast("Filtering: Low stock items", "info")}
-                  className="px-4 py-2 rounded-xl text-xs font-black border border-slate-100 text-slate-500 bg-white hover:border-slate-200"
-                >
-                  Low Stock
-                </button>
-                <button 
-                  type="button"
-                  onClick={() => showToast("Filtering: Critical items", "info")}
-                  className="px-4 py-2 rounded-xl text-xs font-black border border-slate-100 text-slate-500 bg-white hover:border-slate-200"
-                >
-                  Critical
-                </button>
               </div>
             </div>
           </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-black uppercase text-slate-400 tracking-wider">
+                  <th className="py-4 px-3">Ingredient</th>
+                  <th className="py-4 px-3">Category</th>
+                  <th className="py-4 px-3">Stock Qty</th>
+                  <th className="py-4 px-3">Threshold</th>
+                  <th className="py-4 px-3">Status</th>
+                  <th className="py-4 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100/70">
+                {displayedIngredients.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="text-center py-12 text-slate-400 text-sm font-bold">
+                      No ingredients found matching your search.
+                    </td>
+                  </tr>
+                ) : (
+                  displayedIngredients.map((ing) => {
+                    const isLow = ing.stock <= ing.threshold;
+                    const isCritical = ing.stock <= ing.threshold * 0.5;
+                    return (
+                      <tr
+                        key={ing.id}
+                        className="hover:bg-orange-50/20 transition-colors group"
+                      >
+                        {/* Ingredient Name & Real Image */}
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs bg-slate-50 flex-shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
+                              <img
+                                src={ing.image}
+                                alt={ing.name}
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = '/images/Crust/Classic_Hand_Tossed.jpg';
+                                }}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <span className="text-[14px] font-black text-slate-900 block truncate">
+                                {ing.name}
+                              </span>
+                              <span className="text-[11px] font-bold text-slate-400 block">
+                                ₹{ing.unitPrice} per {ing.unit}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Category */}
+                        <td className="py-3.5 px-3 text-xs font-bold text-slate-600">
+                          <span className="bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-lg">
+                            {ing.category}
+                          </span>
+                        </td>
+
+                        {/* Stock Qty */}
+                        <td className="py-3.5 px-3">
+                          <span className={`text-sm font-black ${
+                            isCritical ? 'text-red-600' : isLow ? 'text-orange-600' : 'text-slate-900'
+                          }`}>
+                            {ing.stock}
+                          </span>{' '}
+                          <span className="text-[11px] font-bold text-slate-400">
+                            {ing.unit}
+                          </span>
+                        </td>
+
+                        {/* Threshold */}
+                        <td className="py-3.5 px-3 text-xs font-bold text-slate-500">
+                          {ing.threshold} <span className="text-[11px] font-bold text-slate-400">{ing.unit}</span>
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3.5 px-3">
+                          <span className={`inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1 rounded-full border ${
+                            isCritical
+                              ? 'bg-red-50 text-red-700 border-red-200'
+                              : isLow
+                              ? 'bg-orange-50 text-orange-700 border-orange-200'
+                              : 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]/60'
+                          }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${
+                              isCritical ? 'bg-red-500' : isLow ? 'bg-orange-500' : 'bg-emerald-500'
+                            }`} />
+                            {isCritical ? 'Critical' : isLow ? 'Low Stock' : 'In Stock'}
+                          </span>
+                        </td>
+
+                        {/* Actions */}
+                        <td className="py-3.5 px-3 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {/* Quick +10 button */}
+                            <button
+                              onClick={(e) => handleQuickAdd(ing, 10, e)}
+                              title="Quick Restock +10"
+                              className="text-[10px] font-black px-2 py-1 rounded-lg bg-slate-50 hover:bg-orange-50 text-slate-600 hover:text-[#FF4C00] border border-slate-200 hover:border-orange-200 transition-all cursor-pointer active:scale-95"
+                            >
+                              +10
+                            </button>
+                            {/* Restock modal button */}
+                            <button
+                              onClick={(e) => handleOpenAddStock(ing, e)}
+                              title="Add Stock"
+                              className="p-1.5 rounded-xl bg-slate-50 hover:bg-orange-50 text-slate-500 hover:text-[#FF4C00] border border-slate-200 hover:border-orange-200 transition-all cursor-pointer active:scale-95"
+                            >
+                              <PlusIcon className="w-4 h-4 stroke-[2.5]" />
+                            </button>
+                            {/* Edit button */}
+                            <button
+                              onClick={(e) => handleOpenEdit(ing, e)}
+                              title="Edit Item"
+                              className="p-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-900 border border-slate-200 transition-all cursor-pointer active:scale-95"
+                            >
+                              <PencilIcon className="w-4 h-4 stroke-[2.5]" />
+                            </button>
+                            {/* Delete button */}
+                            <button
+                              onClick={(e) => handleDeleteItem(ing, e)}
+                              title="Delete Item"
+                              className="p-1.5 rounded-xl bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-600 border border-slate-200 hover:border-red-200 transition-all cursor-pointer active:scale-95"
+                            >
+                              <TrashIcon className="w-4 h-4 stroke-2" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Setted Limit Button - Exactly matching Image 2 */}
+          <div className="border-t border-slate-100 mt-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span className="text-xs font-bold text-slate-400">
+              Showing {displayedIngredients.length} of {filteredIngredients.length} items
+            </span>
+
+            {filteredIngredients.length > limit && (
+              <button
+                type="button"
+                onClick={() => setShowAll(prev => !prev)}
+                className="border-2 border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white px-8 py-3 rounded-full text-xs font-black tracking-wider uppercase transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <span>{showAll ? 'Show Less Ingredients <' : 'View All Ingredients >'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Column 3: Recent Activity */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col justify-between min-h-[380px] shadow-[0_10px_30px_rgba(0,0,0,0.01)]">
-          <div>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-[17px] font-black text-slate-800 tracking-tight">Recent Activity</h3>
-              <button 
-                type="button"
-                onClick={() => showToast("Showing all system activities", "info")}
-                className="text-xs font-bold text-slate-400 hover:text-slate-600 border border-slate-100 px-3 py-1 rounded-xl bg-white shadow-sm active:scale-95 transition-all"
-              >
-                View All
-              </button>
+        {/* ── Bottom 3 Overview Cards ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          {/* Card 1: Low Stock Alerts */}
+          <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col justify-between shadow-[0_15px_40px_rgba(0,0,0,0.015)]">
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-[17px] font-black text-slate-900 tracking-tight">Low Stock Alerts</h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStockStatusFilter(stockStatusFilter === 'LOW' ? 'ALL' : 'LOW');
+                    showToast(stockStatusFilter === 'LOW' ? 'Showing all items' : 'Filtering by low stock items');
+                  }}
+                  className="text-xs font-bold text-slate-400 hover:text-slate-700 border border-slate-100 px-3 py-1 rounded-xl bg-white shadow-xs transition-all cursor-pointer"
+                >
+                  View All
+                </button>
+              </div>
+
+              <div className="space-y-5">
+                {/* Overall Stock Status */}
+                <div>
+                  <div className="flex justify-between items-center text-xs font-black text-slate-700 mb-2">
+                    <span>Overall Stock Status</span>
+                    <span className="text-[#059669] font-black">{overallStockPercent}%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-[#10B981] h-full rounded-full transition-all duration-500"
+                      style={{ width: `${overallStockPercent}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Alert Status Banner */}
+                <div className="bg-[#ECFDF5] border border-[#A7F3D0]/60 rounded-2xl p-4 text-left">
+                  <span className="text-xs font-extrabold text-[#059669] block">
+                    You have {lowStockCount} ingredients low in stock
+                  </span>
+                </div>
+
+                {/* Critical Alerts */}
+                <div className="text-left pt-1">
+                  <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Critical Alerts</h4>
+                  <p className="text-sm font-black text-slate-800 mt-1">
+                    {criticalCount} items need immediate attention
+                  </p>
+                </div>
+              </div>
             </div>
 
-            {/* Activity List */}
-            <div className="space-y-4 text-left">
-              {[
-                { text: 'Tomato stock updated', time: '2 mins ago', dot: 'bg-orange-500' },
-                { text: 'Cheese stock updated', time: '15 mins ago', dot: 'bg-orange-500' },
-                { text: 'Pizza Sauce added', time: '1 hour ago', dot: 'bg-emerald-500' },
-                { text: 'Flour stock used in order #1234', time: '2 hours ago', dot: 'bg-sky-500' },
-                { text: 'Bell Pepper stock updated', time: '3 hours ago', dot: 'bg-emerald-500' }
-              ].map((activity, idx) => (
-                <div key={idx} className="flex items-center justify-between text-xs border-b border-slate-50/50 pb-2 last:border-0 last:pb-0 font-medium">
-                  <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${activity.dot} flex-shrink-0`} />
-                    <span className="font-bold text-slate-700">{activity.text}</span>
+            <button
+              onClick={handleOpenAddNew}
+              className="w-full border-2 border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white h-[56px] rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all cursor-pointer mt-6 shadow-xs"
+            >
+              <PlusIcon className="w-5 h-5 text-[#FF4C00] stroke-[2.5] flex-shrink-0" />
+              <div className="text-left leading-tight">
+                <span className="text-xs font-black block">Add New</span>
+                <span className="text-[10px] font-bold text-slate-400 block mt-0.5">Ingredient</span>
+              </div>
+            </button>
+          </div>
+
+          {/* Card 2: Stock Trend Overview */}
+          <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col justify-between shadow-[0_15px_40px_rgba(0,0,0,0.015)]">
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-[17px] font-black text-slate-900 tracking-tight">Stock Trend Overview</h3>
+                <a
+                  href="/admin/reports"
+                  className="text-xs font-bold text-slate-400 hover:text-slate-700 border border-slate-100 px-3 py-1 rounded-xl bg-white shadow-xs transition-all cursor-pointer"
+                >
+                  View Report
+                </a>
+              </div>
+
+              <div className="text-left mb-5">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                  Stock Movement (Last 7 Days)
+                </span>
+
+                {/* 3 Stat Boxes */}
+                <div className="flex gap-3 mt-3">
+                  <div className="bg-[#FAFBFD] border border-slate-100 rounded-2xl py-3.5 px-2 text-center flex-1 shadow-xs">
+                    <span className="text-[11px] font-bold text-slate-400 block mb-0.5">Added</span>
+                    <span className="text-2xl font-black text-[#10B981] block">24</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-semibold">{activity.time}</span>
+                  <div className="bg-[#FAFBFD] border border-slate-100 rounded-2xl py-3.5 px-2 text-center flex-1 shadow-xs">
+                    <span className="text-[11px] font-bold text-slate-400 block mb-0.5">Used</span>
+                    <span className="text-2xl font-black text-[#FF6B00] block">18</span>
+                  </div>
+                  <div className="bg-[#FAFBFD] border border-slate-100 rounded-2xl py-3.5 px-2 text-center flex-1 shadow-xs">
+                    <span className="text-[11px] font-bold text-slate-400 block mb-0.5">Wasted</span>
+                    <span className="text-2xl font-black text-[#EF4444] block">2</span>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Quick Filters - All Interactive! */}
+              <div className="text-left mt-5">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">
+                  Quick Filters
+                </span>
+                <div className="flex flex-wrap gap-2.5">
+                  {[
+                    { id: 'ALL', label: 'All' },
+                    { id: 'GOOD', label: 'Good' },
+                    { id: 'LOW', label: 'Low Stock' },
+                    { id: 'CRITICAL', label: 'Critical' }
+                  ].map((flt) => {
+                    const isActive = stockStatusFilter === flt.id;
+                    return (
+                      <button
+                        key={flt.id}
+                        type="button"
+                        onClick={() => {
+                          setStockStatusFilter(flt.id);
+                          showToast(`Filtering by: ${flt.label}`);
+                        }}
+                        className={`px-4 py-2 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                          isActive
+                            ? 'border-[#FF4C00] text-[#FF4C00] bg-orange-50/70 shadow-xs'
+                            : 'border-slate-100 text-slate-500 bg-white hover:border-slate-200'
+                        }`}
+                      >
+                        {flt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              window.location.href = '/admin/settings';
-            }}
-            className="w-full border border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white h-[56px] rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all cursor-pointer mt-6"
-          >
-            <EnvelopeIcon className="w-5 h-5 text-[#FF4C00] stroke-[2.2] flex-shrink-0" />
-            <div className="text-left leading-tight">
-              <span className="text-xs font-black block">Email Alerts</span>
-              <span className="text-[10px] font-bold text-slate-400 block mt-0.5">Manage notifications</span>
+          {/* Card 3: Recent Activity */}
+          <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col justify-between shadow-[0_15px_40px_rgba(0,0,0,0.015)]">
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-[17px] font-black text-slate-900 tracking-tight">Recent Activity</h3>
+                <span className="text-xs font-bold text-slate-400 border border-slate-100 px-3 py-1 rounded-xl bg-white shadow-xs">
+                  Live
+                </span>
+              </div>
+
+              {/* Activity List */}
+              <div className="space-y-3.5 text-left">
+                {activities.map((act) => (
+                  <div key={act.id} className="flex items-center justify-between text-xs border-b border-slate-100 pb-2.5 last:border-0 last:pb-0 font-medium">
+                    <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                      <span className={`h-2.5 w-2.5 rounded-full ${act.dot} flex-shrink-0`} />
+                      <span className="font-bold text-slate-700 truncate">{act.text}</span>
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-semibold flex-shrink-0">{act.time}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </button>
+
+            <button
+              type="button"
+              onClick={() => setIsEmailModalOpen(true)}
+              className="w-full border-2 border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white h-[56px] rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all cursor-pointer mt-6 shadow-xs"
+            >
+              <EnvelopeIcon className="w-5 h-5 text-[#FF4C00] stroke-[2.2] flex-shrink-0" />
+              <div className="text-left leading-tight">
+                <span className="text-xs font-black block">Email Alerts</span>
+                <span className="text-[10px] font-bold text-slate-400 block mt-0.5">Manage notifications</span>
+              </div>
+            </button>
+          </div>
+
         </div>
 
       </div>
 
-      {/* --- ADD STOCK MODAL --- */}
-      {isAddStockOpen && actionIngredient && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-100 p-6 w-full max-w-md shadow-2xl relative animate-in zoom-in-95 duration-200">
-            <button 
-              onClick={() => setIsAddStockOpen(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-50 transition-colors"
+      {/* ── MODAL: Add New Item ── */}
+      {isAddNewModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-xl shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in-95 duration-200 my-8">
+            <button
+              onClick={() => setIsAddNewModalOpen(false)}
+              className="absolute top-6 right-6 p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition-colors"
             >
-              <XMarkIcon className="h-5 w-5 stroke-[2.5]" />
+              <XMarkIcon className="w-5 h-5 stroke-[2.5]" />
             </button>
 
-            <div className="flex items-center gap-3 text-[#FF4C00] font-bold text-xs uppercase tracking-wider mb-4 border-b border-slate-50 pb-3">
-              <PlusIcon className="h-5 w-5 stroke-[2.5]" />
-              <span>Add Stock Quantity</span>
+            <div className="flex items-center gap-2.5 text-[#FF4C00] font-black text-xs uppercase tracking-wider mb-5 pb-3 border-b border-slate-100">
+              <PlusIcon className="w-5 h-5 stroke-[3]" />
+              <span>Add New Ingredient Item</span>
             </div>
 
-            <div className="my-4">
-              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{actionIngredient.category}</p>
-              <h3 className="text-lg font-black text-slate-800">{actionIngredient.name}</h3>
-              <p className="text-xs text-slate-500 font-medium mt-1">
-                Current stock levels: <span className="font-bold text-slate-800">{actionIngredient.stock} {actionIngredient.unit}</span> (Threshold is {actionIngredient.threshold} {actionIngredient.unit})
-              </p>
-            </div>
-
-            <form onSubmit={handleExecuteAddStock} className="space-y-4 mt-6">
-              <div>
-                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
-                  Restock Quantity ({actionIngredient.unit})
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  required
-                  min="0.01"
-                  value={stockToAdd}
-                  onChange={(e) => setStockToAdd(e.target.value)}
-                  className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-3 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  placeholder="Enter quantity to add..."
-                />
-              </div>
-
-              <div className="flex gap-3 pt-4 border-t border-slate-50">
-                <button
-                  type="button"
-                  onClick={() => setIsAddStockOpen(false)}
-                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-500 font-extrabold text-xs py-3 rounded-2xl border border-slate-100 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 bg-[#FF4C00] hover:bg-[#E03E00] text-white font-extrabold text-xs py-3 rounded-2xl shadow-md shadow-orange-100 transition-colors"
-                >
-                  Confirm Restock
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* --- EDIT INGREDIENT MODAL --- */}
-      {isEditModalOpen && actionIngredient && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-100 p-6 w-full max-w-lg shadow-2xl relative animate-in zoom-in-95 duration-200">
-            <button 
-              onClick={() => setIsEditModalOpen(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-50 transition-colors"
-            >
-              <XMarkIcon className="h-5 w-5 stroke-[2.5]" />
-            </button>
-
-            <div className="flex items-center gap-3 text-[#FF4C00] font-bold text-xs uppercase tracking-wider mb-4 border-b border-slate-50 pb-3">
-              <PencilIcon className="h-5 w-5 stroke-[2.5]" />
-              <span>Edit Ingredient Configuration</span>
-            </div>
-
-            <form onSubmit={handleExecuteEdit} className="space-y-4 mt-4">
+            <form onSubmit={handleExecuteAddNew} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
                     Ingredient Name
                   </label>
                   <input
                     type="text"
                     required
-                    value={editFormData.name}
-                    onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    placeholder="e.g. Sprite, Paneer Cubes, Mozzarella"
+                    value={formData.name}
+                    onChange={(e) => {
+                      const newName = e.target.value;
+                      setFormData(prev => ({
+                        ...prev,
+                        name: newName,
+                        // Auto-suggest image if user hasn't uploaded a custom one yet
+                        image: (!prev.image || prev.image.startsWith('/images/')) && INGREDIENT_IMAGES[newName.toLowerCase().trim()]
+                          ? INGREDIENT_IMAGES[newName.toLowerCase().trim()]
+                          : prev.image
+                      }));
+                    }}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
                     Category
                   </label>
                   <select
-                    value={editFormData.category}
-                    onChange={(e) => setEditFormData({ ...editFormData, category: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white cursor-pointer"
                   >
-                    <option value="Pizza Base">Pizza Base</option>
-                    <option value="Sauce">Sauce</option>
-                    <option value="Cheese">Cheese</option>
-                    <option value="Veggies">Veggies</option>
-                    <option value="Meat">Meat</option>
+                    {CATEGORIES_LIST.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
                     Unit Type
                   </label>
                   <select
-                    value={editFormData.unit}
-                    onChange={(e) => setEditFormData({ ...editFormData, unit: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    value={formData.unit}
+                    onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white cursor-pointer"
                   >
-                    <option value="units">units</option>
                     <option value="kg">kg</option>
+                    <option value="units">units</option>
+                    <option value="L">litres (L)</option>
+                    <option value="pack">pack</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Current Stock
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Initial Stock
                   </label>
                   <input
                     type="number"
                     step="any"
                     required
                     min="0"
-                    value={editFormData.stock}
-                    onChange={(e) => setEditFormData({ ...editFormData, stock: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    value={formData.stock}
+                    onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
                     Alert Threshold
                   </label>
                   <input
@@ -958,37 +1156,448 @@ const AdminInventoryPage = () => {
                     step="any"
                     required
                     min="0"
-                    value={editFormData.threshold}
-                    onChange={(e) => setEditFormData({ ...editFormData, threshold: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    value={formData.threshold}
+                    onChange={(e) => setFormData({ ...formData, threshold: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
                   />
                 </div>
 
                 <div className="col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Unsplash Thumbnail Image URL (Optional)
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Unit Price (₹)
                   </label>
                   <input
-                    type="text"
-                    value={editFormData.image}
-                    onChange={(e) => setEditFormData({ ...editFormData, image: e.target.value })}
-                    placeholder="Enter https://images.unsplash.com/..."
-                    className="w-full bg-[#F8FAFC] text-xs text-slate-600 px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    type="number"
+                    step="any"
+                    min="0"
+                    value={formData.unitPrice}
+                    onChange={(e) => setFormData({ ...formData, unitPrice: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
                   />
+                </div>
+
+                {/* ── IMAGE SECTION: Upload file, Pick from Library, or URL ── */}
+                <div className="col-span-2 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <label className="block text-xs font-black text-slate-800 uppercase tracking-wide">
+                      Ingredient Image
+                    </label>
+                    <div className="flex gap-1 bg-slate-100 p-0.5 rounded-xl text-[10.5px] font-black">
+                      <button
+                        type="button"
+                        onClick={() => setImageInputMode('upload')}
+                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                          imageInputMode === 'upload' ? 'bg-white text-[#FF4C00] shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        📁 Upload Image
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setImageInputMode('library')}
+                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                          imageInputMode === 'library' ? 'bg-white text-[#FF4C00] shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        🍕 Pick Library
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setImageInputMode('url')}
+                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                          imageInputMode === 'url' ? 'bg-white text-[#FF4C00] shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        🔗 Image URL
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                    {/* Live Preview Box */}
+                    <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-dashed border-orange-300 bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                      {formData.image ? (
+                        <img
+                          src={formData.image}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                          onError={(e) => { e.target.src = '/images/Crust/Classic_Hand_Tossed.jpg'; }}
+                        />
+                      ) : (
+                        <div className="text-center p-1">
+                          <span className="text-2xl block">🍕</span>
+                          <span className="text-[9px] font-bold text-slate-400 block leading-tight">No Image</span>
+                        </div>
+                      )}
+                      {formData.image && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                          className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-md transition-all active:scale-90"
+                          title="Remove Image"
+                        >
+                          <XMarkIcon className="w-3 h-3 stroke-[3]" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Mode Actions */}
+                    <div className="flex-1 min-w-0">
+                      {imageInputMode === 'upload' && (
+                        <div className="space-y-2">
+                          <label className="flex items-center justify-center gap-2 bg-white hover:bg-orange-50/60 border-2 border-dashed border-slate-300 hover:border-[#FF4C00] text-slate-700 hover:text-[#FF4C00] py-3 px-4 rounded-2xl text-xs font-black cursor-pointer transition-all active:scale-[0.98] shadow-xs">
+                            <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                            </svg>
+                            <span>Choose Image from Computer</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleFileChange}
+                            />
+                          </label>
+                          <p className="text-[11px] font-semibold text-slate-400">
+                            Upload PNG, JPG, JPEG, or WebP from your computer (max 5MB).
+                          </p>
+                        </div>
+                      )}
+
+                      {imageInputMode === 'library' && (
+                        <div>
+                          <p className="text-[11px] font-bold text-slate-500 mb-2">
+                            Click any preset to select its image:
+                          </p>
+                          <div className="grid grid-cols-6 sm:grid-cols-7 gap-2 max-h-32 overflow-y-auto p-1.5 bg-white rounded-xl border border-slate-200">
+                            {LIBRARY_PRESETS.map((preset) => {
+                              const isSelected = formData.image === preset.image;
+                              return (
+                                <button
+                                  key={preset.name}
+                                  type="button"
+                                  onClick={() => setFormData(prev => ({ ...prev, image: preset.image }))}
+                                  className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                                    isSelected ? 'border-[#FF4C00] ring-2 ring-orange-200 scale-95 shadow-sm' : 'border-slate-100 hover:border-slate-300'
+                                  }`}
+                                  title={`${preset.name} (${preset.category})`}
+                                >
+                                  <img src={preset.image} alt={preset.name} className="w-full h-full object-cover" />
+                                  {isSelected && (
+                                    <span className="absolute inset-0 bg-[#FF4C00]/30 flex items-center justify-center text-white font-black text-xs">
+                                      ✓
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {imageInputMode === 'url' && (
+                        <div className="space-y-1.5">
+                          <input
+                            type="text"
+                            placeholder="e.g. /images/Beverages/Sprite.jpg or https://..."
+                            value={formData.image}
+                            onChange={(e) => setFormData(prev => ({ ...prev, image: e.target.value }))}
+                            className="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                          />
+                          <p className="text-[10.5px] font-semibold text-slate-400">
+                            Enter an image web URL or internal path.
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Auto-match pill hint */}
+                      {formData.name.trim() && !formData.image && INGREDIENT_IMAGES[formData.name.toLowerCase().trim()] && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, image: INGREDIENT_IMAGES[formData.name.toLowerCase().trim()] }))}
+                          className="mt-2 text-[11px] font-black text-[#FF4C00] hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>💡 Auto-match found for "{formData.name}": Click to apply</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-6 border-t border-slate-50 mt-6">
+              <div className="flex gap-3 pt-5 border-t border-slate-100 mt-6">
                 <button
                   type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-500 font-extrabold text-xs py-3 rounded-2xl border border-slate-100 transition-colors"
+                  onClick={() => setIsAddNewModalOpen(false)}
+                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-600 font-black text-xs py-3.5 rounded-2xl border border-slate-200 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 bg-[#FF4C00] hover:bg-[#E03E00] text-white font-extrabold text-xs py-3 rounded-2xl shadow-md shadow-orange-100 transition-colors"
+                  className="flex-1 bg-[#FF4C00] hover:bg-[#e04300] text-white font-black text-xs py-3.5 rounded-2xl shadow-md shadow-orange-500/20 transition-all cursor-pointer active:scale-95"
+                >
+                  Confirm & Add Item
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL: Edit Item ── */}
+      {isEditModalOpen && actionIngredient && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-xl shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in-95 duration-200 my-8">
+            <button
+              onClick={() => setIsEditModalOpen(false)}
+              className="absolute top-6 right-6 p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition-colors"
+            >
+              <XMarkIcon className="w-5 h-5 stroke-[2.5]" />
+            </button>
+
+            <div className="flex items-center gap-2.5 text-[#FF4C00] font-black text-xs uppercase tracking-wider mb-5 pb-3 border-b border-slate-100">
+              <PencilIcon className="w-5 h-5 stroke-[2.5]" />
+              <span>Edit Ingredient: {actionIngredient.name}</span>
+            </div>
+
+            <form onSubmit={handleExecuteEdit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2">
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Ingredient Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Category
+                  </label>
+                  <select
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white cursor-pointer"
+                  >
+                    {CATEGORIES_LIST.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Unit Type
+                  </label>
+                  <select
+                    value={formData.unit}
+                    onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white cursor-pointer"
+                  >
+                    <option value="kg">kg</option>
+                    <option value="units">units</option>
+                    <option value="L">litres (L)</option>
+                    <option value="pack">pack</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Current Stock
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    required
+                    min="0"
+                    value={formData.stock}
+                    onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Alert Threshold
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    required
+                    min="0"
+                    value={formData.threshold}
+                    onChange={(e) => setFormData({ ...formData, threshold: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                    Unit Price (₹)
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    value={formData.unitPrice}
+                    onChange={(e) => setFormData({ ...formData, unitPrice: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
+                  />
+                </div>
+
+                {/* ── IMAGE SECTION IN EDIT MODAL ── */}
+                <div className="col-span-2 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <label className="block text-xs font-black text-slate-800 uppercase tracking-wide">
+                      Ingredient Image
+                    </label>
+                    <div className="flex gap-1 bg-slate-100 p-0.5 rounded-xl text-[10.5px] font-black">
+                      <button
+                        type="button"
+                        onClick={() => setImageInputMode('upload')}
+                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                          imageInputMode === 'upload' ? 'bg-white text-[#FF4C00] shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        📁 Upload Image
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setImageInputMode('library')}
+                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                          imageInputMode === 'library' ? 'bg-white text-[#FF4C00] shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        🍕 Pick Library
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setImageInputMode('url')}
+                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                          imageInputMode === 'url' ? 'bg-white text-[#FF4C00] shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        🔗 Image URL
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                    {/* Live Preview Box */}
+                    <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-dashed border-orange-300 bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                      {formData.image ? (
+                        <img
+                          src={formData.image}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                          onError={(e) => { e.target.src = '/images/Crust/Classic_Hand_Tossed.jpg'; }}
+                        />
+                      ) : (
+                        <div className="text-center p-1">
+                          <span className="text-2xl block">🍕</span>
+                          <span className="text-[9px] font-bold text-slate-400 block leading-tight">No Image</span>
+                        </div>
+                      )}
+                      {formData.image && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                          className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-md transition-all active:scale-90"
+                          title="Remove Image"
+                        >
+                          <XMarkIcon className="w-3 h-3 stroke-[3]" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Mode Actions */}
+                    <div className="flex-1 min-w-0">
+                      {imageInputMode === 'upload' && (
+                        <div className="space-y-2">
+                          <label className="flex items-center justify-center gap-2 bg-white hover:bg-orange-50/60 border-2 border-dashed border-slate-300 hover:border-[#FF4C00] text-slate-700 hover:text-[#FF4C00] py-3 px-4 rounded-2xl text-xs font-black cursor-pointer transition-all active:scale-[0.98] shadow-xs">
+                            <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                            </svg>
+                            <span>Choose Image from Computer</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleFileChange}
+                            />
+                          </label>
+                          <p className="text-[11px] font-semibold text-slate-400">
+                            Upload PNG, JPG, JPEG, or WebP from your computer (max 5MB).
+                          </p>
+                        </div>
+                      )}
+
+                      {imageInputMode === 'library' && (
+                        <div>
+                          <p className="text-[11px] font-bold text-slate-500 mb-2">
+                            Click any preset to select its image:
+                          </p>
+                          <div className="grid grid-cols-6 sm:grid-cols-7 gap-2 max-h-32 overflow-y-auto p-1.5 bg-white rounded-xl border border-slate-200">
+                            {LIBRARY_PRESETS.map((preset) => {
+                              const isSelected = formData.image === preset.image;
+                              return (
+                                <button
+                                  key={preset.name}
+                                  type="button"
+                                  onClick={() => setFormData(prev => ({ ...prev, image: preset.image }))}
+                                  className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                                    isSelected ? 'border-[#FF4C00] ring-2 ring-orange-200 scale-95 shadow-sm' : 'border-slate-100 hover:border-slate-300'
+                                  }`}
+                                  title={`${preset.name} (${preset.category})`}
+                                >
+                                  <img src={preset.image} alt={preset.name} className="w-full h-full object-cover" />
+                                  {isSelected && (
+                                    <span className="absolute inset-0 bg-[#FF4C00]/30 flex items-center justify-center text-white font-black text-xs">
+                                      ✓
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {imageInputMode === 'url' && (
+                        <div className="space-y-1.5">
+                          <input
+                            type="text"
+                            placeholder="e.g. /images/Beverages/Sprite.jpg or https://..."
+                            value={formData.image}
+                            onChange={(e) => setFormData(prev => ({ ...prev, image: e.target.value }))}
+                            className="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                          />
+                          <p className="text-[10.5px] font-semibold text-slate-400">
+                            Enter an image web URL or internal path.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-5 border-t border-slate-100 mt-6">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-600 font-black text-xs py-3.5 rounded-2xl border border-slate-200 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 bg-[#FF4C00] hover:bg-[#e04300] text-white font-black text-xs py-3.5 rounded-2xl shadow-md shadow-orange-500/20 transition-all cursor-pointer active:scale-95"
                 >
                   Save Configuration
                 </button>
@@ -998,126 +1607,147 @@ const AdminInventoryPage = () => {
         </div>
       )}
 
-      {/* --- ADD NEW INGREDIENT MODAL --- */}
-      {isAddNewModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-100 p-6 w-full max-w-lg shadow-2xl relative animate-in zoom-in-95 duration-200">
-            <button 
-              onClick={() => setIsAddNewModalOpen(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-50 transition-colors"
+      {/* ── MODAL: Restock Quantity ── */}
+      {isAddStockOpen && actionIngredient && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <button
+              onClick={() => setIsAddStockOpen(false)}
+              className="absolute top-6 right-6 p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition-colors"
             >
-              <XMarkIcon className="h-5 w-5 stroke-[2.5]" />
+              <XMarkIcon className="w-5 h-5 stroke-[2.5]" />
             </button>
 
-            <div className="flex items-center gap-3 text-[#FF4C00] font-bold text-xs uppercase tracking-wider mb-4 border-b border-slate-50 pb-3">
-              <PlusIcon className="h-5 w-5 stroke-[2.5]" />
-              <span>Add New Ingredient</span>
+            <div className="flex items-center gap-2.5 text-[#FF4C00] font-black text-xs uppercase tracking-wider mb-4 pb-3 border-b border-slate-100">
+              <PlusIcon className="w-5 h-5 stroke-[3]" />
+              <span>Restock Item</span>
             </div>
 
-            <form onSubmit={handleExecuteAddNew} className="space-y-4 mt-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Ingredient Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editFormData.name}
-                    onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-                    placeholder="e.g. Buffalo Mozzarella Cheese"
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  />
-                </div>
+            <div className="flex items-center gap-3.5 mb-5 p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+              <img
+                src={actionIngredient.image}
+                alt={actionIngredient.name}
+                className="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+              />
+              <div>
+                <p className="text-[11px] font-black uppercase text-slate-400">{actionIngredient.category}</p>
+                <h3 className="text-base font-black text-slate-900">{actionIngredient.name}</h3>
+                <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                  Current stock: <strong className="text-slate-900">{actionIngredient.stock} {actionIngredient.unit}</strong>
+                </p>
+              </div>
+            </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={editFormData.category}
-                    onChange={(e) => setEditFormData({ ...editFormData, category: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  >
-                    <option value="Pizza Base">Pizza Base</option>
-                    <option value="Sauce">Sauce</option>
-                    <option value="Cheese">Cheese</option>
-                    <option value="Veggies">Veggies</option>
-                    <option value="Meat">Meat</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Unit Type
-                  </label>
-                  <select
-                    value={editFormData.unit}
-                    onChange={(e) => setEditFormData({ ...editFormData, unit: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  >
-                    <option value="units">units</option>
-                    <option value="kg">kg</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Initial Stock Level
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    min="0"
-                    value={editFormData.stock}
-                    onChange={(e) => setEditFormData({ ...editFormData, stock: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Warning Threshold
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    min="0"
-                    value={editFormData.threshold}
-                    onChange={(e) => setEditFormData({ ...editFormData, threshold: e.target.value })}
-                    className="w-full bg-[#F8FAFC] text-sm text-slate-800 font-bold px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  />
-                </div>
-
-                <div className="col-span-2">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
-                    Unsplash Image URL (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={editFormData.image}
-                    onChange={(e) => setEditFormData({ ...editFormData, image: e.target.value })}
-                    placeholder="Enter https://images.unsplash.com/..."
-                    className="w-full bg-[#F8FAFC] text-xs text-slate-600 px-4 py-2.5 rounded-xl border border-slate-100 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                  />
-                </div>
+            <form onSubmit={handleExecuteAddStock} className="space-y-4">
+              <div>
+                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                  Add Stock Amount ({actionIngredient.unit})
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  min="0.1"
+                  value={stockToAdd}
+                  onChange={(e) => setStockToAdd(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-base font-black text-slate-900 outline-none focus:border-orange-500 focus:bg-white"
+                  placeholder="e.g. 25"
+                />
               </div>
 
-              <div className="flex gap-3 pt-6 border-t border-slate-50 mt-6">
+              {/* Quick Add Pill buttons */}
+              <div className="flex gap-2">
+                {[10, 25, 50, 100].map(val => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setStockToAdd(val.toString())}
+                    className="flex-1 py-2 text-xs font-black bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-[#FF4C00] border border-slate-200 hover:border-orange-200 rounded-xl transition-all cursor-pointer"
+                  >
+                    +{val}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex gap-3 pt-5 border-t border-slate-100 mt-5">
                 <button
                   type="button"
-                  onClick={() => setIsAddNewModalOpen(false)}
-                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-500 font-extrabold text-xs py-3 rounded-2xl border border-slate-100 transition-colors"
+                  onClick={() => setIsAddStockOpen(false)}
+                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-600 font-black text-xs py-3.5 rounded-2xl border border-slate-200 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 bg-[#FF4C00] hover:bg-[#E03E00] text-white font-extrabold text-xs py-3 rounded-2xl shadow-md shadow-orange-100 transition-colors"
+                  className="flex-1 bg-[#FF4C00] hover:bg-[#e04300] text-white font-black text-xs py-3.5 rounded-2xl shadow-md shadow-orange-500/20 transition-all cursor-pointer active:scale-95"
                 >
-                  Create Ingredient
+                  Confirm Restock
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL: Email Notification Settings ── */}
+      {isEmailModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <button
+              onClick={() => setIsEmailModalOpen(false)}
+              className="absolute top-6 right-6 p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition-colors"
+            >
+              <XMarkIcon className="w-5 h-5 stroke-[2.5]" />
+            </button>
+
+            <div className="flex items-center gap-2.5 text-[#FF4C00] font-black text-xs uppercase tracking-wider mb-4 pb-3 border-b border-slate-100">
+              <EnvelopeIcon className="w-5 h-5 stroke-[2.5]" />
+              <span>Email Notification Settings</span>
+            </div>
+
+            <p className="text-xs text-slate-500 font-semibold mb-4 leading-relaxed">
+              Receive automatic low stock and critical stock alert notifications directly in your team's inbox.
+            </p>
+
+            <form onSubmit={handleSaveAlertEmail} className="space-y-4">
+              <div>
+                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                  Notification Recipient Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={alertEmail}
+                  onChange={(e) => setAlertEmail(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white"
+                  placeholder="e.g. inventory@pizzasprint.com"
+                />
+              </div>
+
+              <div className="space-y-2 pt-2">
+                <label className="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input type="checkbox" defaultChecked className="rounded text-[#FF4C00] focus:ring-orange-400" />
+                  <span>Send instant email when stock reaches threshold</span>
+                </label>
+                <label className="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input type="checkbox" defaultChecked className="rounded text-[#FF4C00] focus:ring-orange-400" />
+                  <span>Send daily 8:00 AM stock summary report</span>
+                </label>
+              </div>
+
+              <div className="flex gap-3 pt-5 border-t border-slate-100 mt-5">
+                <button
+                  type="button"
+                  onClick={() => setIsEmailModalOpen(false)}
+                  className="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-600 font-black text-xs py-3.5 rounded-2xl border border-slate-200 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 bg-[#FF4C00] hover:bg-[#e04300] text-white font-black text-xs py-3.5 rounded-2xl shadow-md shadow-orange-500/20 transition-all cursor-pointer active:scale-95"
+                >
+                  Save Alerts
                 </button>
               </div>
             </form>

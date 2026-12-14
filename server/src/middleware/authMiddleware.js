@@ -16,9 +16,16 @@ exports.protect = asyncHandler(async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, config.jwt.accessSecret);
-    req.user = await User.findById(decoded.sub).select('-password');
+    const userId = decoded.sub || decoded.id;
+    req.user = await User.findById(userId).select('-password');
+    if (!req.user) {
+      throw new ApiError(401, 'User belonging to this token no longer exists');
+    }
     next();
   } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
     throw new ApiError(401, 'Not authorized, token failed');
   }
 });

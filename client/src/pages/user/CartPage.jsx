@@ -6,6 +6,7 @@ import { selectCartTotal, clearCart } from '../../features/cart/cartSlice';
 import Toast from '../../components/ui/Toast';
 import { ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { LockClosedIcon, InformationCircleIcon } from '@heroicons/react/24/solid';
+import { evaluateCoupon } from '../../utils/helpers';
 
 const CartPage = () => {
   const { items } = useSelector((state) => state.cart);
@@ -18,124 +19,42 @@ const CartPage = () => {
 
   const subtotal = total;
 
-  // Auto-apply saved coupon from Offers Page on mount
+  // Auto-apply saved coupon from Offers Page or existing checkout session on mount
   React.useEffect(() => {
-    const savedCode = localStorage.getItem('appliedCouponCode');
-    if (savedCode && items.length > 0) {
-      const code = savedCode.trim().toUpperCase();
-      let discount = 0;
-      let success = false;
+    const savedOfferCode = localStorage.getItem('appliedCouponCode');
+    const existingActive = localStorage.getItem('activeCheckoutCoupon');
+    let codeToTry = savedOfferCode;
 
-      if (code === 'WELCOME20' || code === 'FIRST20' || code === 'SUMMER20' || code === 'MATCH20' || code === 'LOVEPIZZA') {
-        if (subtotal >= 199) {
-          discount = subtotal * 0.20;
-          success = true;
-        }
-      } else if (code === 'PIZZA30') {
-        if (subtotal >= 249) {
-          discount = subtotal * 0.30;
-          success = true;
-        }
-      } else if (code === 'CHEESELOVER') {
-        if (subtotal >= 349) {
-          discount = subtotal * 0.25;
-          success = true;
-        }
-      } else if (code === 'COMBO499') {
-        if (subtotal >= 499) {
-          discount = 150;
-          success = true;
-        }
-      } else if (code === 'WEEKENDSALE' || code === 'SLICESPRINT40') {
-        if (subtotal >= 400) {
-          discount = subtotal * 0.40;
-          success = true;
-        }
-      } else if (code === 'BUY1GET1' || code === 'BOGO') {
-        const pizzaPrices = [];
-        items.forEach(item => {
-          const isPizza = item.category?.toLowerCase() === 'pizza' || 
-                          item.name?.toLowerCase().includes('pizza') || 
-                          item.isCustom;
-          if (isPizza) {
-            for (let i = 0; i < item.quantity; i++) {
-              pizzaPrices.push(item.price);
-            }
-          }
-        });
-        if (pizzaPrices.length >= 2) {
-          pizzaPrices.sort((a, b) => a - b);
-          const freeCount = Math.floor(pizzaPrices.length / 2);
-          let bogoDiscount = 0;
-          for (let i = 0; i < freeCount; i++) {
-            bogoDiscount += pizzaPrices[i];
-          }
-          discount = bogoDiscount;
-          success = true;
-        }
-      } else if (code === 'NEWYEAR50' || code === 'FESTIVE50' || code === 'PIZZA50') {
-        if (subtotal >= 299) {
-          discount = 50;
-          success = true;
-        }
-      } else if (code === 'FREEDELIVERY' || code === 'FREESHIP') {
-        if (subtotal >= 299) {
-          success = true;
-        }
-      }
+    if (!codeToTry && existingActive) {
+      try {
+        const parsed = JSON.parse(existingActive);
+        codeToTry = parsed?.code;
+      } catch (e) {}
+    }
 
-      if (success) {
-        setAppliedCoupon({ code, discountAmount: discount });
-        setToast(`Auto-applied saved coupon "${code}"!`);
+    if (codeToTry && items.length > 0) {
+      const result = evaluateCoupon(codeToTry, subtotal, items);
+      if (result.success) {
+        setAppliedCoupon(result);
+        setCouponCode(result.code);
+        localStorage.setItem('activeCheckoutCoupon', JSON.stringify(result));
+        if (savedOfferCode) {
+          setToast(`Auto-applied saved coupon "${result.code}"!`);
+        }
+      } else {
+        localStorage.removeItem('activeCheckoutCoupon');
       }
-      localStorage.removeItem('appliedCouponCode');
+      if (savedOfferCode) {
+        localStorage.removeItem('appliedCouponCode');
+      }
     }
   }, [items, subtotal]);
 
   // Calculate discount dynamically based on active coupon code
-  let discountAmount = 0;
-  if (appliedCoupon) {
-    const code = appliedCoupon.code;
-    if (code === 'WELCOME20' || code === 'FIRST20' || code === 'SUMMER20' || code === 'MATCH20' || code === 'LOVEPIZZA') {
-      discountAmount = subtotal * 0.20;
-    } else if (code === 'PIZZA30') {
-      discountAmount = subtotal * 0.30;
-    } else if (code === 'CHEESELOVER') {
-      discountAmount = subtotal * 0.25;
-    } else if (code === 'WEEKENDSALE' || code === 'SLICESPRINT40') {
-      discountAmount = subtotal * 0.40;
-    } else if (code === 'COMBO499') {
-      discountAmount = 150;
-    } else if (code === 'NEWYEAR50' || code === 'FESTIVE50' || code === 'PIZZA50') {
-      discountAmount = 50;
-    } else if (code === 'MEGA100') {
-      discountAmount = 100;
-    } else if (code === 'WEEKEND30') {
-      discountAmount = subtotal * 0.30;
-    } else if (code === 'BUY1GET1' || code === 'BOGO') {
-      const pizzaPrices = [];
-      items.forEach(item => {
-        const isPizza = item.category?.toLowerCase() === 'pizza' || 
-                        item.name?.toLowerCase().includes('pizza') || 
-                        item.isCustom;
-        if (isPizza) {
-          for (let i = 0; i < item.quantity; i++) {
-            pizzaPrices.push(item.price);
-          }
-        }
-      });
-      pizzaPrices.sort((a, b) => a - b);
-      const freeCount = Math.floor(pizzaPrices.length / 2);
-      let bogoDiscount = 0;
-      for (let i = 0; i < freeCount; i++) {
-        bogoDiscount += pizzaPrices[i];
-      }
-      discountAmount = bogoDiscount;
-    }
-  }
+  const discountAmount = appliedCoupon?.discountAmount || 0;
 
   // Free delivery over 500, or if FREEDELIVERY / FREESHIP coupon is active!
-  const deliveryFee = (appliedCoupon?.code === 'FREEDELIVERY' || appliedCoupon?.code === 'FREESHIP' || subtotal > 500) ? 0 : 50;
+  const deliveryFee = (appliedCoupon?.isFreeDelivery || appliedCoupon?.code === 'FREEDELIVERY' || appliedCoupon?.code === 'FREESHIP' || subtotal > 500) ? 0 : 50;
   
   // 5% GST calculated on subtotal AFTER discount!
   const taxesAndFees = Math.max(0, Math.round((subtotal - discountAmount) * 0.05 * 100) / 100);
@@ -143,129 +62,40 @@ const CartPage = () => {
   const grandTotal = subtotal > 0 ? Math.max(0, subtotal - discountAmount + deliveryFee + taxesAndFees) : 0;
 
   const handleApplyCoupon = () => {
-    const code = couponCode.trim().toUpperCase();
-    if (!code) {
+    if (!couponCode.trim()) {
       setToast('Please enter a coupon code.');
       return;
     }
 
-    let discount = 0;
-    let message = '';
-    let success = false;
-
-    if (code === 'WELCOME20' || code === 'FIRST20' || code === 'SUMMER20' || code === 'MATCH20' || code === 'LOVEPIZZA') {
-      if (subtotal < 199) {
-        setToast('Code requires a minimum order of ₹199.');
-        return;
-      }
-      discount = subtotal * 0.20;
-      message = `Coupon applied successfully! 20% discount (${code}) deducted.`;
-      success = true;
-    } else if (code === 'PIZZA30') {
-      if (subtotal < 249) {
-        setToast('Code requires a minimum order of ₹249.');
-        return;
-      }
-      discount = subtotal * 0.30;
-      message = 'Coupon applied successfully! 30% discount deducted.';
-      success = true;
-    } else if (code === 'CHEESELOVER') {
-      if (subtotal < 349) {
-        setToast('Code requires a minimum order of ₹349.');
-        return;
-      }
-      discount = subtotal * 0.25;
-      message = 'Cheese Lovers Special applied! 25% discount deducted.';
-      success = true;
-    } else if (code === 'COMBO499') {
-      if (subtotal < 499) {
-        setToast('Code requires a minimum order of ₹499.');
-        return;
-      }
-      discount = 150;
-      message = 'Super Combo Offer applied! Flat ₹150 discount deducted.';
-      success = true;
-    } else if (code === 'WEEKENDSALE' || code === 'SLICESPRINT40') {
-      if (subtotal < 400) {
-        setToast('Code requires a minimum order of ₹400.');
-        return;
-      }
-      discount = subtotal * 0.40;
-      message = 'Mega discount applied! 40% discount deducted.';
-      success = true;
-    } else if (code === 'BUY1GET1' || code === 'BOGO') {
-      const pizzaPrices = [];
-      items.forEach(item => {
-        const isPizza = item.category?.toLowerCase() === 'pizza' || 
-                        item.name?.toLowerCase().includes('pizza') || 
-                        item.isCustom;
-        if (isPizza) {
-          for (let i = 0; i < item.quantity; i++) {
-            pizzaPrices.push(item.price);
-          }
-        }
-      });
-      if (pizzaPrices.length < 2) {
-        setToast('BOGO coupon requires at least 2 pizzas in your cart.');
-        return;
-      }
-      pizzaPrices.sort((a, b) => a - b);
-      const freeCount = Math.floor(pizzaPrices.length / 2);
-      let bogoDiscount = 0;
-      for (let i = 0; i < freeCount; i++) {
-        bogoDiscount += pizzaPrices[i];
-      }
-      discount = bogoDiscount;
-      message = `BOGO applied! You saved ₹${bogoDiscount.toFixed(2)} on ${freeCount} free pizza(s).`;
-      success = true;
-    } else if (code === 'NEWYEAR50' || code === 'FESTIVE50' || code === 'PIZZA50') {
-      if (subtotal < 299) {
-        setToast('Code requires a minimum order of ₹299.');
-        return;
-      }
-      discount = 50;
-      message = `Festive coupon applied! Flat ₹50 discount deducted.`;
-      success = true;
-    } else if (code === 'FREEDELIVERY' || code === 'FREESHIP') {
-      if (subtotal < 299) {
-        setToast('Code requires a minimum order of ₹299.');
-        return;
-      }
-      message = 'Free Delivery applied successfully!';
-      success = true;
-    } else if (code === 'MEGA100') {
-      if (subtotal < 699) {
-        setToast('Code requires a minimum order of ₹699.');
-        return;
-      }
-      discount = 100;
-      message = 'Flat ₹100 discount applied successfully!';
-      success = true;
-    } else if (code === 'WEEKEND30') {
-      if (subtotal < 249) {
-        setToast('Code requires a minimum order of ₹249.');
-        return;
-      }
-      discount = subtotal * 0.30;
-      message = 'Weekend special applied! 30% discount deducted.';
-      success = true;
-    } else {
-      setToast('Invalid coupon code. Try WELCOME20, FREEDELIVERY, COMBO499, or WEEKENDSALE.');
+    const result = evaluateCoupon(couponCode, subtotal, items);
+    if (!result.success) {
+      setToast(result.message);
       return;
     }
 
-    if (success) {
-      setAppliedCoupon({ code, discountAmount: discount });
-      setToast(message);
-      setCouponCode('');
-    }
+    setAppliedCoupon(result);
+    setCouponCode(result.code);
+    localStorage.setItem('activeCheckoutCoupon', JSON.stringify(result));
+    setToast(result.message);
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
+    localStorage.removeItem('activeCheckoutCoupon');
+    setToast('Coupon removed.');
   };
 
   const handleCheckout = () => {
+    if (appliedCoupon) {
+      localStorage.setItem('activeCheckoutCoupon', JSON.stringify(appliedCoupon));
+    } else {
+      localStorage.removeItem('activeCheckoutCoupon');
+    }
     setToast('Redirecting to checkout...');
     setTimeout(() => {
       navigate('/checkout');
-    }, 1000);
+    }, 600);
   };
 
   if (items.length === 0) {
@@ -298,9 +128,20 @@ const CartPage = () => {
           <h1 className="text-[28px] sm:text-[32px] font-black text-gray-900 tracking-tight">
             Cart Summary
           </h1>
-          <span className="bg-gray-100 text-gray-700 font-extrabold text-[13px] px-4 py-1.5 rounded-full shadow-sm">
-            {totalItemCount} {totalItemCount === 1 ? 'Item' : 'Items'}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => {
+                dispatch(clearCart());
+                setToast('All items removed from cart.');
+              }}
+              className="text-xs font-bold text-gray-400 hover:text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-full transition-all"
+            >
+              Clear Cart
+            </button>
+            <span className="bg-gray-100 text-gray-700 font-extrabold text-[13px] px-4 py-1.5 rounded-full shadow-sm">
+              {totalItemCount} {totalItemCount === 1 ? 'Item' : 'Items'}
+            </span>
+          </div>
         </div>
 
         {/* Free Delivery alert banner */}
@@ -344,7 +185,7 @@ const CartPage = () => {
             <div className="flex justify-between items-center bg-[#ECFDF5] border border-green-100 rounded-xl px-4 py-2 text-xs font-bold text-green-700">
               <span>Code Applied: <strong className="font-extrabold uppercase">{appliedCoupon.code}</strong></span>
               <button 
-                onClick={() => setAppliedCoupon(null)}
+                onClick={handleRemoveCoupon}
                 className="text-gray-400 hover:text-red-500 font-black text-sm"
               >
                 ✕

@@ -30,7 +30,11 @@ axiosInstance.interceptors.response.use(
       // Clear token and user if unauthorized
       localStorage.removeItem('accessToken');
       localStorage.removeItem('user');
-      // Application state will react to this token removal
+      
+      // Redirect to login if not already there
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login?session_expired=true';
+      }
     }
     return Promise.reject(error);
   }

@@ -31,6 +31,14 @@ const inventorySchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    image: {
+      type: String,
+      default: '',
+    },
+    unit: {
+      type: String,
+      default: 'kg',
+    },
   },
   {
     timestamps: true,

@@ -9,7 +9,15 @@ const errorHandler = (err, req, res, next) => {
   // If the error is not an instance of ApiError, convert it
   if (!(error instanceof ApiError)) {
     const statusCode = error.statusCode || 500;
-    const message = error.message || 'Internal Server Error';
+    
+    // Handle specific Razorpay SDK error structure
+    let message = 'Internal Server Error';
+    if (error.error && error.error.description) {
+      message = `Payment Gateway Error: ${error.error.description}`;
+    } else if (error.message) {
+      message = error.message;
+    }
+    
     error = new ApiError(statusCode, message, false, err.stack);
   }
 

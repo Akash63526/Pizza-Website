@@ -1,25 +1,25 @@
-import { useState, useCallback } from 'react';
+// useToast hook - Phase 9
+import { useDispatch } from 'react-redux';
+import { addNotification } from '../features/notification/notificationSlice';
+import { v4 as uuidv4 } from 'uuid';
 
 export const useToast = () => {
-  const [toast, setToast] = useState(null);
+    const dispatch = useDispatch();
 
-  const showToast = useCallback((message, type = 'info', duration = 3000) => {
-    setToast({ message, type });
-    
-    setTimeout(() => {
-      setToast(null);
-    }, duration);
-  }, []);
+    const toast = (message, type = 'success', options = {}) => {
+        const notification = {
+            id: uuidv4(),
+            message,
+            type,
+            timestamp: new Date().toISOString(),
+            timeout: options.timeout || 3000,
+            position: options.position || 'top-right',
+        };
 
-  const hideToast = useCallback(() => {
-    setToast(null);
-  }, []);
+        dispatch(addNotification(notification));
 
-  return {
-    toast,
-    showToast,
-    hideToast
-  };
+        return notification;
+    };
+
+    return toast;
 };
-
-export default useToast;

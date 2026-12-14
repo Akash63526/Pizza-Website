@@ -9,7 +9,7 @@
     "test": "jest --coverage --forceExit --detectOpenHandles",
     "test:unit": "jest tests/unit --coverage",
     "test:integration": "jest tests/integration --coverage",
-    "seed": "node src/utils/seeder.js",
+    "seed": "node src/scripts/seedDatabase.js",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix"
   },

@@ -12,113 +12,116 @@ import {
   CalendarIcon,
   ShoppingBagIcon,
   SparklesIcon,
-  ArrowRightIcon,
-  StarIcon as StarIconOutline
+  StarIcon as StarIconOutline,
+  UserIcon
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 
-// Pre-seeded mock database matching the provided screenshot exactly!
+// ─── Default Reviews Database Matching Screenshot Line-by-Line ───────────────
 const INITIAL_REVIEWS = [
   {
     id: 'REV1001',
     customer: 'Alex Johnson',
     email: 'alex.johnson@email.com',
-    customerAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=120&auto=format&fit=crop',
+    customerAvatar: '/images/Reviews/user_1.png',
     orderId: 'ORD00156',
     product: 'Pepperoni Pizza',
-    productImage: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?q=80&w=120&auto=format&fit=crop',
+    productImage: '/images/Signature_Non-Veg_Pizzas/Chicken_Pepperoni_Feast.jpg',
     rating: 5,
-    text: 'Amazing pizza! Fresh ingredients and super tasty.',
+    text: 'Amazing pizza! Fresh ingredients and super fast delivery. Will definitely order again!',
     date: '12 May 2025 10:30 AM',
+    dateFormatted: { day: '12', month: 'May', year: '2025', time: '10:30 AM' },
     status: 'Approved',
-    featured: true,
-    size: 'Large',
-    price: 599,
-    reply: 'Thank you so much Alex! We are thrilled that you loved the fresh ingredients on our Pepperoni Pizza. Hope to serve you again soon!'
+    reply: 'Thank you Alex! We are thrilled you enjoyed the authentic Pepperoni pizza.'
   },
   {
     id: 'REV1002',
     customer: 'Emma Watson',
     email: 'emma.watson@email.com',
-    customerAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=120&auto=format&fit=crop',
+    customerAvatar: '/images/Reviews/user_2.png',
     orderId: 'ORD00155',
     product: 'Cheese Burst Pizza',
-    productImage: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=120&auto=format&fit=crop',
-    rating: 4.5,
-    text: 'Cheese burst crust was awesome! Will order again.',
+    productImage: '/images/Crust/chesse_Burst.jpg',
+    rating: 5,
+    text: 'Cheese burst crust was awesome! Will order every single weekend without fail.',
     date: '12 May 2025 09:15 AM',
+    dateFormatted: { day: '12', month: 'May', year: '2025', time: '09:15 AM' },
     status: 'Approved',
-    featured: true,
-    size: 'Medium',
-    price: 499,
-    reply: ''
+    reply: 'Thank you Emma! Our molten cheese burst crust is made fresh every morning.'
   },
   {
     id: 'REV1003',
     customer: 'Michael Brown',
     email: 'michael.brown@email.com',
-    customerAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=120&auto=format&fit=crop',
+    customerAvatar: '/images/Reviews/user_3.png',
     orderId: 'ORD00154',
     product: 'Veggie Delight',
-    productImage: 'https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=120&auto=format&fit=crop',
+    productImage: '/images/Signature_Veg_Pizzas/Spicy_Veggie_Blast_Pizza.jpg',
     rating: 3,
     text: 'Good pizza but delivery was a bit late.',
     date: '11 May 2025 08:45 PM',
+    dateFormatted: { day: '11', month: 'May', year: '2025', time: '08:45 PM' },
     status: 'Pending',
-    featured: false,
-    size: 'Large',
-    price: 549,
-    reply: ''
+    reply: 'Apologies for the slight delivery delay Michael. We have optimized our kitchen dispatch to ensure piping-hot delivery.'
   },
   {
     id: 'REV1004',
     customer: 'Sophia Davis',
     email: 'sophia.davis@email.com',
-    customerAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=120&auto=format&fit=crop',
+    customerAvatar: '/images/Reviews/user_4.png',
     orderId: 'ORD00153',
     product: 'Farmhouse Pizza',
-    productImage: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?q=80&w=120&auto=format&fit=crop',
+    productImage: '/images/Signature_Veg_Pizzas/Farmhouse_Supreme.jpg',
     rating: 5,
     text: 'Best pizza in town! Highly recommended.',
     date: '11 May 2025 07:20 PM',
+    dateFormatted: { day: '11', month: 'May', year: '2025', time: '07:20 PM' },
     status: 'Approved',
-    featured: false,
-    size: 'Medium',
-    price: 449,
-    reply: 'We are incredibly happy to hear that Sophia! Thank you for choosing SliceSprint!'
+    reply: 'Much appreciated Sophia! Your support means the world to our kitchen team.'
   },
   {
     id: 'REV1005',
     customer: 'Daniel Taylor',
     email: 'daniel.taylor@email.com',
-    customerAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=120&auto=format&fit=crop',
+    customerAvatar: '/images/Reviews/user_5.png',
     orderId: 'ORD00152',
-    product: 'BBQ Chicken Pizza',
-    productImage: 'https://images.unsplash.com/photo-1571066811602-71683a3f680d?q=80&w=120&auto=format&fit=crop',
-    rating: 3,
-    text: 'It was ok, could be better.',
+    product: 'Garlic Bread',
+    productImage: '/images/Garlic_Breads_and_Sides/Cheese_Garlic_Bread.jpg',
+    rating: 4,
+    text: 'Super cheesy and aromatic, garlic bread is top tier.',
     date: '10 May 2025 06:10 PM',
-    status: 'Pending',
-    featured: false,
-    size: 'Small',
-    price: 299,
+    dateFormatted: { day: '10', month: 'May', year: '2025', time: '06:10 PM' },
+    status: 'Approved',
+    reply: ''
+  },
+  {
+    id: 'REV1006',
+    customer: 'Rahul Kumar',
+    email: 'rahul.kumar@email.com',
+    customerAvatar: '/images/Reviews/user_6.png',
+    orderId: 'ORD00151',
+    product: 'Coke (500ml)',
+    productImage: '/images/Beverages/Coco_cola.jpg',
+    rating: 5,
+    text: 'Came ice cold and paired wonderfully with the hot pizza slices!',
+    date: '10 May 2025 04:30 PM',
+    dateFormatted: { day: '10', month: 'May', year: '2025', time: '04:30 PM' },
+    status: 'Approved',
     reply: ''
   }
 ];
 
 const AdminReviewsPage = () => {
-  // DB state persisting in LocalStorage
+  // DB state persisting in LocalStorage with version check
   const [reviews, setReviews] = useState(() => {
     try {
-      const saved = localStorage.getItem('slicesprint_reviews');
+      const saved = localStorage.getItem('slicesprint_reviews_v3');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch (e) {
-      console.error(e);
+      console.error('Failed reading reviews from localStorage', e);
     }
     return INITIAL_REVIEWS;
   });
@@ -128,23 +131,36 @@ const AdminReviewsPage = () => {
   const [ratingFilter, setRatingFilter] = useState('All Ratings');
   const [statusFilter, setStatusFilter] = useState('All Status');
 
+  // Limit & Pagination States
+  const [limit, setLimit] = useState(4);
+  const [showAll, setShowAll] = useState(false);
+
   // Modal Control States
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [isReplyModalOpen, setIsReplyModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
-  // Selected review details
+  // Selected review for actions
   const [selectedReview, setSelectedReview] = useState(null);
 
-  // Reply form input state
-  const [replyText, setReplyText] = useState('');
+  // Edit / Reply form state
+  const [editFormData, setEditFormData] = useState({
+    rating: 5,
+    status: 'Approved',
+    text: '',
+    reply: ''
+  });
 
   // Toast notifications State
   const [toast, setToast] = useState(null);
 
   // Persist DB
   useEffect(() => {
-    localStorage.setItem('slicesprint_reviews', JSON.stringify(reviews));
+    try {
+      localStorage.setItem('slicesprint_reviews_v3', JSON.stringify(reviews));
+    } catch (e) {
+      console.error('Failed saving reviews to localStorage', e);
+    }
   }, [reviews]);
 
   // Toast Auto-dismiss
@@ -152,7 +168,7 @@ const AdminReviewsPage = () => {
     if (toast) {
       const timer = setTimeout(() => {
         setToast(null);
-      }, 4000);
+      }, 3500);
       return () => clearTimeout(timer);
     }
   }, [toast]);
@@ -162,10 +178,11 @@ const AdminReviewsPage = () => {
     return reviews.filter(rev => {
       const query = searchQuery.toLowerCase().trim();
       const matchesSearch = 
-        rev.customer.toLowerCase().includes(query) || 
-        rev.product.toLowerCase().includes(query) || 
-        rev.text.toLowerCase().includes(query) || 
-        rev.orderId.toLowerCase().includes(query);
+        (rev.customer || '').toLowerCase().includes(query) || 
+        (rev.email || '').toLowerCase().includes(query) || 
+        (rev.product || '').toLowerCase().includes(query) || 
+        (rev.text || '').toLowerCase().includes(query) || 
+        (rev.orderId || '').toLowerCase().includes(query);
 
       const matchesStatus = 
         statusFilter === 'All Status' || 
@@ -173,127 +190,119 @@ const AdminReviewsPage = () => {
 
       let matchesRating = true;
       if (ratingFilter !== 'All Ratings') {
-        const filterVal = parseFloat(ratingFilter.replace(' Stars', '').replace(' Star', ''));
-        matchesRating = rev.rating === filterVal;
+        const targetStars = parseInt(ratingFilter, 10);
+        if (!isNaN(targetStars)) {
+          matchesRating = Math.floor(rev.rating) === targetStars;
+        }
       }
 
       return matchesSearch && matchesStatus && matchesRating;
     });
   }, [reviews, searchQuery, statusFilter, ratingFilter]);
 
-  // Toggle Featured Review star (Like/Favorite bestseller toggler)
-  const handleToggleFeatured = (id) => {
+  // Limit Slice
+  const displayedReviews = useMemo(() => {
+    if (showAll) return filteredReviews;
+    return filteredReviews.slice(0, limit);
+  }, [filteredReviews, showAll, limit]);
+
+  // Toggle approval status directly from table
+  const handleToggleStatus = (id, e) => {
+    if (e) e.stopPropagation();
     const review = reviews.find(r => r.id === id);
     if (!review) return;
-    const newFeaturedState = !review.featured;
+    const nextStatus = review.status === 'Approved' ? 'Pending' : 'Approved';
 
     setReviews(prev => prev.map(r => {
       if (r.id === id) {
-        return { ...r, featured: newFeaturedState };
-      }
-      return r;
-    }));
-
-    setToast({
-      title: 'Review Priority Updated',
-      message: `${review.customer}'s review is ${newFeaturedState ? 'now featured' : 'no longer featured'} on the storefront.`
-    });
-  };
-
-  // Toggle approval status directly
-  const handleToggleStatus = (id) => {
-    const review = reviews.find(r => r.id === id);
-    if (!review) return;
-    const newStatus = review.status === 'Approved' ? 'Pending' : 'Approved';
-
-    setReviews(prev => prev.map(r => {
-      if (r.id === id) {
-        return { ...r, status: newStatus };
+        return { ...r, status: nextStatus };
       }
       return r;
     }));
 
     setToast({
       title: 'Review Status Updated',
-      message: `Review by ${review.customer} status successfully set to ${newStatus}.`
+      message: `${review.customer}'s review is now marked as ${nextStatus}.`
     });
   };
 
-  // Open Reply Modal
-  const handleOpenReply = (review) => {
+  // Open Edit Modal
+  const handleOpenEdit = (review, e) => {
+    if (e) e.stopPropagation();
     setSelectedReview(review);
-    setReplyText(review.reply || '');
-    setIsReplyModalOpen(true);
+    setEditFormData({
+      rating: review.rating,
+      status: review.status,
+      text: review.text,
+      reply: review.reply || ''
+    });
+    setIsEditModalOpen(true);
   };
 
-  // Submit Reply
-  const handleReplySubmit = (e) => {
+  // Handle Edit Submit
+  const handleEditSubmit = (e) => {
     e.preventDefault();
+    if (!editFormData.text.trim()) {
+      alert('Review text cannot be empty.');
+      return;
+    }
+
     setReviews(prev => prev.map(r => {
       if (r.id === selectedReview.id) {
         return {
           ...r,
-          reply: replyText,
-          status: 'Approved' // Auto approve when replying
+          rating: editFormData.rating,
+          status: editFormData.status,
+          text: editFormData.text.trim(),
+          reply: editFormData.reply.trim()
         };
       }
       return r;
     }));
 
-    setIsReplyModalOpen(false);
+    setIsEditModalOpen(false);
 
     setToast({
-      title: 'Response Posted Successfully',
-      message: `Your reply has been logged and published.`
+      title: 'Review Updated',
+      message: `Moderation changes and response saved for ${selectedReview.customer}.`
     });
   };
 
   // Open Delete Confirmation
-  const handleOpenDeleteConfirm = (review) => {
+  const handleOpenDelete = (review, e) => {
+    if (e) e.stopPropagation();
     setSelectedReview(review);
     setIsDeleteConfirmOpen(true);
   };
 
   // Execute Deletion
   const handleDeleteExecute = () => {
+    if (!selectedReview) return;
     setReviews(prev => prev.filter(r => r.id !== selectedReview.id));
     setIsDeleteConfirmOpen(false);
 
     setToast({
       title: 'Review Deleted',
-      message: `Feedback from ${selectedReview.customer} has been removed.`
+      message: `Review by ${selectedReview.customer} has been removed.`
     });
   };
 
-  const handleOpenView = (review) => {
+  // Open View Details
+  const handleOpenView = (review, e) => {
+    if (e) e.stopPropagation();
     setSelectedReview(review);
     setIsViewModalOpen(true);
   };
 
-  // Star Ratings Render helper (handling full and half stars)
+  // Star Ratings Render Helper
   const renderStars = (rating) => {
     const stars = [];
     const fullStars = Math.floor(rating);
-    const hasHalf = rating % 1 !== 0;
-
     for (let i = 1; i <= 5; i++) {
       if (i <= fullStars) {
-        stars.push(
-          <StarIconSolid key={i} className="w-4 h-4 text-[#FF9E00]" />
-        );
-      } else if (i === fullStars + 1 && hasHalf) {
-        stars.push(
-          <div key={i} className="relative inline-block w-4 h-4 text-[#FF9E00]">
-            <StarIconOutline className="absolute text-gray-200 w-4 h-4" />
-            <div className="absolute overflow-hidden w-[50%] h-4">
-              <StarIconSolid className="text-[#FF9E00] w-4 h-4 max-w-none" />
-            </div>
-          </div>
-        );
+        stars.push(<StarIconSolid key={i} className="w-4 h-4 text-[#FF9E00]" />);
       } else {
-        stars.push(
-          <StarIconOutline key={i} className="w-4 h-4 text-gray-200" />
-        );
+        stars.push(<StarIconSolid key={i} className="w-4 h-4 text-slate-200" />);
       }
     }
     return <div className="flex items-center gap-0.5">{stars}</div>;
@@ -301,60 +310,85 @@ const AdminReviewsPage = () => {
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen pb-16 font-sans text-left">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      
+      {/* ── Toast Notification Banner ── */}
+      {toast && (
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 bg-white border border-slate-200/80 shadow-[0_10px_30px_rgba(0,0,0,0.08)] px-5 py-4 rounded-2xl animate-in slide-in-from-top-4 duration-200">
+          <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center flex-shrink-0 text-[#FF4C00]">
+            <CheckCircleIcon className="w-5 h-5 stroke-[2.5]" />
+          </div>
+          <div>
+            <h4 className="text-sm font-black text-slate-900 leading-tight">{toast.title}</h4>
+            <p className="text-xs font-semibold text-slate-500 mt-0.5">{toast.message}</p>
+          </div>
+          <button 
+            onClick={() => setToast(null)}
+            className="text-slate-400 hover:text-slate-700 ml-2 p-1 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            <XMarkIcon className="w-4 h-4 stroke-[2.5]" />
+          </button>
+        </div>
+      )}
+
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         
-        {/* --- PAGE HEADER --- */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8">
+        {/* ── Top Header Section (Matches Screenshot) ── */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 mb-8">
           
-          {/* Headline & Breadcrumb */}
-          <div className="flex items-center gap-4">
-            {/* Orange Chat Icon Box */}
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF5F0] border border-orange-100 flex items-center justify-center text-orange-500 shadow-md shadow-orange-100/30 flex-shrink-0">
-              <ChatBubbleLeftRightIcon className="h-6.5 w-6.5 text-[#FF4C00]" />
+          {/* Brand Headline & Subtitle */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#FFF5F0] border border-orange-100/80 flex items-center justify-center shadow-xs flex-shrink-0">
+              <span className="text-2xl select-none leading-none">💬</span>
             </div>
             <div>
-              <h1 className="text-[26px] font-black text-gray-900 tracking-tight leading-tight">Reviews</h1>
-              <p className="text-sm font-medium text-gray-400 mt-1 leading-none">Manage customer reviews and ratings</p>
+              <h1 className="text-[26px] font-black text-slate-900 tracking-tight leading-tight">
+                Reviews
+              </h1>
+              <p className="text-xs sm:text-[13px] font-semibold text-slate-400 mt-0.5">
+                Manage customer reviews and ratings
+              </p>
             </div>
           </div>
 
-          {/* Search and Dropdown Filter controls */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 flex-1 md:flex-initial max-w-2xl">
+          {/* Search Bar, Rating Dropdown, and Status Dropdown */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             
-            {/* Search Bar Input */}
-            <div className="relative flex-1 sm:w-64 min-w-[200px]">
-              <span className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-gray-400">
-                <MagnifyingGlassIcon className="h-5 w-5" />
+            {/* Search Input */}
+            <div className="relative flex-1 sm:w-64 min-w-[210px]">
+              <span className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                <MagnifyingGlassIcon className="h-4.5 w-4.5" />
               </span>
               <input
                 type="text"
                 placeholder="Search reviews..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white text-sm pl-11 pr-4 py-2.5 rounded-2xl border border-gray-150 focus:outline-none focus:border-[#FF4C00] focus:ring-4 focus:ring-[#FF4C00]/5 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.01)] font-medium placeholder:text-gray-400"
+                className="w-full bg-white text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200/90 focus:outline-none focus:border-[#FF4C00] focus:ring-4 focus:ring-[#FF4C00]/5 transition-all shadow-xs font-semibold placeholder:text-slate-400 text-slate-800"
               />
             </div>
 
-            {/* Dropdown Ratings Filter */}
-            <div className="relative min-w-[120px] flex-shrink-0">
+            {/* Ratings Filter Dropdown */}
+            <div className="relative min-w-[130px] flex-shrink-0">
               <select
                 value={ratingFilter}
                 onChange={(e) => setRatingFilter(e.target.value)}
-                className="w-full bg-white text-sm font-bold pl-4 pr-10 py-2.5 rounded-2xl border border-gray-150 focus:outline-none focus:border-[#FF4C00] transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.01)] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25em_1.25em] bg-[right_1rem_center] bg-no-repeat text-gray-700"
+                className="w-full bg-white text-xs sm:text-sm font-bold pl-4 pr-10 py-2.5 rounded-2xl border border-slate-200/90 focus:outline-none focus:border-[#FF4C00] transition-all cursor-pointer shadow-xs appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25em_1.25em] bg-[right_1rem_center] bg-no-repeat text-slate-700"
               >
                 <option value="All Ratings">All Ratings</option>
-                <option value="5 Stars">5 Stars Only</option>
-                <option value="4.5 Stars">4.5 Stars</option>
-                <option value="3 Stars">3 Stars Only</option>
+                <option value="5 Stars">5 Stars</option>
+                <option value="4 Stars">4 Stars</option>
+                <option value="3 Stars">3 Stars</option>
+                <option value="2 Stars">2 Stars</option>
+                <option value="1 Star">1 Star</option>
               </select>
             </div>
 
-            {/* Dropdown Status Filter */}
-            <div className="relative min-w-[120px] flex-shrink-0">
+            {/* Status Filter Dropdown */}
+            <div className="relative min-w-[130px] flex-shrink-0">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full bg-white text-sm font-bold pl-4 pr-10 py-2.5 rounded-2xl border border-gray-150 focus:outline-none focus:border-[#FF4C00] transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.01)] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25em_1.25em] bg-[right_1rem_center] bg-no-repeat text-gray-700"
+                className="w-full bg-white text-xs sm:text-sm font-bold pl-4 pr-10 py-2.5 rounded-2xl border border-slate-200/90 focus:outline-none focus:border-[#FF4C00] transition-all cursor-pointer shadow-xs appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25em_1.25em] bg-[right_1rem_center] bg-no-repeat text-slate-700"
               >
                 <option value="All Status">All Status</option>
                 <option value="Approved">Approved</option>
@@ -365,401 +399,483 @@ const AdminReviewsPage = () => {
           </div>
         </div>
 
-        {/* --- REVIEWS DATA TABLE --- */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_15px_45px_rgba(0,0,0,0.015)] overflow-hidden">
+        {/* ── Main Reviews Data Table Card (Matches Screenshot Line-by-Line) ── */}
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_15px_40px_rgba(0,0,0,0.02)] p-6 sm:p-7 mb-8">
+          
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-100 align-middle">
-              <thead className="bg-[#FAFBFD]">
-                <tr className="text-left text-xs font-black text-gray-400 uppercase tracking-widest">
-                  <th className="px-6 py-5">Customer</th>
-                  <th className="px-6 py-5">Order ID</th>
-                  <th className="px-6 py-5">Product</th>
-                  <th className="px-6 py-5">Rating</th>
-                  <th className="px-6 py-5">Review</th>
-                  <th className="px-6 py-5">Date</th>
-                  <th className="px-6 py-5">Status</th>
-                  <th className="px-6 py-5 text-center">Action</th>
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-black uppercase text-slate-400 tracking-wider">
+                  <th className="py-4 px-3 font-black">CUSTOMER</th>
+                  <th className="py-4 px-3 font-black">ORDER ID</th>
+                  <th className="py-4 px-3 font-black">PRODUCT</th>
+                  <th className="py-4 px-3 font-black">RATING</th>
+                  <th className="py-4 px-3 font-black">REVIEW</th>
+                  <th className="py-4 px-3 font-black">DATE</th>
+                  <th className="py-4 px-3 font-black">STATUS</th>
+                  <th className="py-4 px-3 font-black text-center">ACTION</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-150 bg-white">
-                {filteredReviews.map((rev) => (
-                  <tr key={rev.id} className="hover:bg-gray-50/30 transition-colors">
-                    
-                    {/* Customer Info with Avatar */}
-                    <td className="px-6 py-4.5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full overflow-hidden border border-gray-150 shadow-sm bg-gray-50 flex-shrink-0 select-none">
-                          <img src={rev.customerAvatar} alt={rev.customer} className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <span className="font-extrabold text-[14px] text-gray-800 block leading-tight">{rev.customer}</span>
-                          <span className="text-[12px] font-semibold text-gray-400 block mt-0.5 leading-none">{rev.email}</span>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Order ID */}
-                    <td className="px-6 py-4.5 text-[13.5px] font-bold text-gray-400">
-                      {rev.orderId}
-                    </td>
-
-                    {/* Product Name with Avatar (Like Button Star next to it!) */}
-                    <td className="px-6 py-4.5">
-                      <div className="flex items-center gap-2.5 justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8.5 h-8.5 rounded-xl overflow-hidden border border-gray-150 shadow-sm bg-gray-50 flex-shrink-0 select-none">
-                            <img src={rev.productImage} alt={rev.product} className="w-full h-full object-cover" />
-                          </div>
-                          <span className="font-extrabold text-[14px] text-gray-800">{rev.product}</span>
-                        </div>
-                        
-                        {/* Preferred Star / Favorite Like Indicator */}
-                        <button
-                          onClick={() => handleToggleFeatured(rev.id)}
-                          className="text-gray-300 hover:text-orange-500 focus:outline-none transition-colors mr-2"
-                          title="Feature Review on Homepage"
-                        >
-                          {rev.featured ? (
-                            <StarIconSolid className="w-4 h-4 text-[#FF9E00]" />
-                          ) : (
-                            <span className="text-sm text-gray-300 hover:text-gray-400 select-none leading-none">☆</span>
-                          )}
-                        </button>
-                      </div>
-                    </td>
-
-                    {/* Star Ratings displaying half stars */}
-                    <td className="px-6 py-4.5">
-                      {renderStars(rev.rating)}
-                    </td>
-
-                    {/* Review text snippet */}
-                    <td className="px-6 py-4.5 text-[13.5px] font-semibold text-gray-500 max-w-xs truncate">
-                      {rev.text}
-                    </td>
-
-                    {/* Date and Time */}
-                    <td className="px-6 py-4.5 text-[13px] font-bold text-gray-600">
-                      {rev.date}
-                    </td>
-
-                    {/* Status Pill Badge with toggles */}
-                    <td className="px-6 py-4.5">
-                      <button
-                        onClick={() => handleToggleStatus(rev.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black select-none tracking-wide transition-all border ${
-                          rev.status === 'Approved'
-                            ? 'bg-[#EBFDF2] text-[#027A48] border-[#ECFDF3] hover:border-[#12B76A]'
-                            : 'bg-[#FFF5E6] text-[#FF8000] border-[#FFF5E6] hover:border-[#FF9E00]'
-                        }`}
-                        title="Toggle Approval status"
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${
-                          rev.status === 'Approved' ? 'bg-[#12B76A]' : 'bg-[#FF8000]'
-                        }`} />
-                        <span>{rev.status}</span>
-                      </button>
-                    </td>
-
-                    {/* Action buttons (View manifest details, Reply, Delete) */}
-                    <td className="px-6 py-4.5">
-                      <div className="flex items-center justify-center gap-1.5">
-                        {/* View Details Button */}
-                        <button
-                          onClick={() => handleOpenView(rev)}
-                          className="w-8 h-8 rounded-full border border-gray-150 flex items-center justify-center text-gray-400 hover:text-[#FF4C00] hover:border-[#FF4C00] hover:bg-orange-50/20 bg-white transition-all shadow-[0_1px_5px_rgba(0,0,0,0.01)]"
-                          title="View Review Details"
-                        >
-                          <EyeIcon className="h-4.5 w-4.5" />
-                        </button>
-                        
-                        {/* Edit/Reply Button */}
-                        <button
-                          onClick={() => handleOpenReply(rev)}
-                          className="w-8 h-8 rounded-full border border-gray-150 flex items-center justify-center text-gray-400 hover:text-[#FF4C00] hover:border-[#FF4C00] hover:bg-orange-50/20 bg-white transition-all shadow-[0_1px_5px_rgba(0,0,0,0.01)]"
-                          title="Reply / Edit Review"
-                        >
-                          <PencilIcon className="h-4.5 w-4.5" />
-                        </button>
-
-                        {/* Delete Button */}
-                        <button
-                          onClick={() => handleOpenDeleteConfirm(rev)}
-                          className="w-8 h-8 rounded-full border border-gray-150 flex items-center justify-center text-gray-400 hover:text-red-500 hover:border-red-400 hover:bg-red-50/20 bg-white transition-all shadow-[0_1px_5px_rgba(0,0,0,0.01)]"
-                          title="Remove Review"
-                        >
-                          <TrashIcon className="h-4.5 w-4.5" />
-                        </button>
-                      </div>
-                    </td>
-
-                  </tr>
-                ))}
-                {filteredReviews.length === 0 && (
+              <tbody className="divide-y divide-slate-100/70">
+                {displayedReviews.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="px-6 py-12 text-center text-sm font-bold text-gray-400 uppercase tracking-widest">
-                      No matching reviews found
+                    <td colSpan="8" className="text-center py-14 text-slate-400 text-sm font-bold">
+                      No customer reviews found matching your search.
                     </td>
                   </tr>
+                ) : (
+                  displayedReviews.map((rev) => {
+                    const dateParts = (rev.date || '').split(' ');
+                    // e.g. "12 May 2025 10:30 AM" -> day: 12, month: May, year: 2025, time: 10:30 AM
+                    const prodWords = (rev.product || '').split(' ');
+
+                    return (
+                      <tr 
+                        key={rev.id}
+                        className="hover:bg-orange-50/20 transition-colors group"
+                      >
+                        {/* CUSTOMER (Avatar + Name + Email) */}
+                        <td className="py-4 px-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 min-w-10 rounded-full overflow-hidden border border-slate-200/80 shadow-xs bg-slate-50 flex-shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform select-none">
+                              <img
+                                src={rev.customerAvatar}
+                                alt={rev.customer}
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = '/images/Reviews/user_1.png';
+                                }}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="leading-tight">
+                              <span className="text-[13px] font-black text-slate-900 block whitespace-nowrap">
+                                {rev.customer}
+                              </span>
+                              <span className="text-[11px] font-semibold text-slate-400 block mt-0.5 whitespace-nowrap">
+                                {rev.email}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* ORDER ID */}
+                        <td className="py-4 px-3 text-xs font-bold text-slate-500 whitespace-nowrap">
+                          {rev.orderId}
+                        </td>
+
+                        {/* PRODUCT IMAGE (Horizontal rounded thumbnail) */}
+                        <td className="py-4 px-3">
+                          <div className="w-18 h-12 rounded-xl overflow-hidden border border-slate-200/80 shadow-xs bg-slate-50 flex-shrink-0 select-none">
+                            <img
+                              src={rev.productImage}
+                              alt={rev.product}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        </td>
+
+                        {/* RATING & TITLE (Multi-line Title + Stars matching screenshot) */}
+                        <td className="py-4 px-3 whitespace-nowrap">
+                          <div className="leading-tight">
+                            <span className="text-xs font-black text-slate-800 block">
+                              {prodWords.slice(0, 1).join(' ')}
+                            </span>
+                            {prodWords.length > 1 && (
+                              <span className="text-xs font-black text-slate-800 block">
+                                {prodWords.slice(1).join(' ')}
+                              </span>
+                            )}
+                            <div className="mt-1">
+                              {renderStars(rev.rating)}
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* REVIEW SNIPPET */}
+                        <td className="py-4 px-3 text-xs font-semibold text-slate-600 max-w-[220px]">
+                          <p className="truncate" title={rev.text}>
+                            {rev.text}
+                          </p>
+                        </td>
+
+                        {/* DATE (Multi-line layout matching screenshot) */}
+                        <td className="py-4 px-3 text-xs font-bold text-slate-700 leading-tight whitespace-nowrap">
+                          {dateParts.length >= 4 ? (
+                            <div>
+                              <span>{dateParts[0]}</span>
+                              <span className="block">{dateParts[1]}</span>
+                              <span className="block">{dateParts[2]}</span>
+                              <span className="block">{dateParts.slice(3).join(' ')}</span>
+                            </div>
+                          ) : (
+                            <span>{rev.date}</span>
+                          )}
+                        </td>
+
+                        {/* STATUS BADGE */}
+                        <td className="py-4 px-3 whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={(e) => handleToggleStatus(rev.id, e)}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-black tracking-wide transition-all cursor-pointer ${
+                              rev.status === 'Approved'
+                                ? 'bg-[#EBFDF2] text-[#16A34A] hover:bg-emerald-100'
+                                : 'bg-[#FFF7ED] text-[#EA580C] hover:bg-orange-100'
+                            }`}
+                            title="Click to toggle moderation status"
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${
+                              rev.status === 'Approved' ? 'bg-[#16A34A]' : 'bg-[#EA580C]'
+                            }`} />
+                            <span>{rev.status}</span>
+                          </button>
+                        </td>
+
+                        {/* ACTION (Eye, Pencil, Trash buttons in light rounded boxes) */}
+                        <td className="py-4 px-3 text-center whitespace-nowrap">
+                          <div className="flex items-center justify-center gap-2">
+                            {/* View Button */}
+                            <button
+                              onClick={(e) => handleOpenView(rev, e)}
+                              title="View Full Customer Review"
+                              className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-orange-50 text-slate-400 hover:text-[#FF4C00] border border-slate-200 hover:border-orange-200 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                            >
+                              <EyeIcon className="w-4 h-4 stroke-[2]" />
+                            </button>
+                            {/* Edit / Moderate Button */}
+                            <button
+                              onClick={(e) => handleOpenEdit(rev, e)}
+                              title="Edit Review / Add Response"
+                              className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                            >
+                              <PencilIcon className="w-4 h-4 stroke-[2]" />
+                            </button>
+                            {/* Delete Button */}
+                            <button
+                              onClick={(e) => handleOpenDelete(rev, e)}
+                              title="Delete Review"
+                              className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-600 border border-slate-200 hover:border-red-200 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                            >
+                              <TrashIcon className="w-4 h-4 stroke-[2]" />
+                            </button>
+                          </div>
+                        </td>
+
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
+
+          {/* ── Setted Limit & "View All" Pagination Controls ── */}
+          <div className="border-t border-slate-100 mt-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-slate-400">
+                Showing <strong className="text-slate-800">{displayedReviews.length}</strong> of{' '}
+                <strong className="text-slate-800">{filteredReviews.length}</strong> customer reviews
+              </span>
+
+              {/* Limit Pill Chooser */}
+              <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 text-xs font-bold">
+                <span className="text-[10px] uppercase font-black text-slate-400 px-1.5">Limit:</span>
+                {[4, 8, 12].map((num) => (
+                  <button
+                    key={num}
+                    onClick={() => { setLimit(num); setShowAll(false); }}
+                    className={`px-2.5 py-0.5 rounded-lg transition-all cursor-pointer ${
+                      !showAll && limit === num
+                        ? 'bg-[#FF4C00] text-white font-black shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setShowAll(true)}
+                  className={`px-2.5 py-0.5 rounded-lg transition-all cursor-pointer ${
+                    showAll
+                      ? 'bg-[#FF4C00] text-white font-black shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                >
+                  All
+                </button>
+              </div>
+            </div>
+
+            {/* Toggle View All Button (Matching Inventory Page Pattern) */}
+            {filteredReviews.length > limit && (
+              <button
+                type="button"
+                onClick={() => setShowAll(prev => !prev)}
+                className="border-2 border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 bg-white px-7 py-2.5 rounded-full text-xs font-black tracking-wider uppercase transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <span>{showAll ? 'Show 4 Reviews <' : 'View All Reviews >'}</span>
+              </button>
+            )}
+
+          </div>
+
         </div>
 
       </div>
 
-      {/* ========================================================
-          VIEW DETAILS DRAWER/MODAL (showing pizza size ordered!)
-         ======================================================== */}
+      {/* ── MODAL: View Review Details ── */}
       {isViewModalOpen && selectedReview && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-gray-150 shadow-[0_25px_60px_rgba(0,0,0,0.15)] animate-in fade-in zoom-in-95 duration-200 relative text-left">
-            
-            {/* Close */}
-            <button 
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in-95 duration-200 my-8 text-left">
+            <button
               onClick={() => setIsViewModalOpen(false)}
-              className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 text-[26px] leading-none focus:outline-none transition-colors"
+              className="absolute top-6 right-6 p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              &times;
+              <XMarkIcon className="w-5 h-5 stroke-[2.5]" />
             </button>
 
-            {/* Profile Review details header */}
-            <div className="flex flex-col items-center text-center mt-3 pb-5 border-b border-gray-100">
-              <div className="w-16 h-16 rounded-full overflow-hidden border border-gray-150 shadow-md bg-gray-50 mb-3 select-none">
-                <img src={selectedReview.customerAvatar} alt={selectedReview.customer} className="w-full h-full object-cover" />
-              </div>
-              <h3 className="text-[19px] font-black text-gray-800 tracking-tight">{selectedReview.customer}</h3>
-              <p className="text-xs font-bold text-gray-400 mt-1">{selectedReview.email}</p>
-              
-              <div className="flex items-center gap-2 mt-3 select-none">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide border ${
-                  selectedReview.status === 'Approved'
-                    ? 'bg-[#EBFDF2] text-[#027A48] border-[#ECFDF3]'
-                    : 'bg-[#FFF5E6] text-[#FF8000] border-[#FFF5E6]'
+            {/* Header */}
+            <div className="flex items-center gap-2.5 text-[#FF4C00] font-black text-xs uppercase tracking-wider mb-5 pb-3 border-b border-slate-100">
+              <ChatBubbleLeftRightIcon className="w-5 h-5 stroke-[2.5]" />
+              <span>Customer Review Details</span>
+            </div>
+
+            {/* Customer & Product Card */}
+            <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 mb-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={selectedReview.customerAvatar}
+                    alt={selectedReview.customer}
+                    className="w-12 h-12 rounded-full object-cover border border-slate-200"
+                  />
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 leading-tight">{selectedReview.customer}</h3>
+                    <p className="text-xs font-semibold text-slate-400 mt-0.5">{selectedReview.email}</p>
+                  </div>
+                </div>
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black ${
+                  selectedReview.status === 'Approved' ? 'bg-[#EBFDF2] text-[#16A34A]' : 'bg-[#FFF7ED] text-[#EA580C]'
                 }`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${
-                    selectedReview.status === 'Approved' ? 'bg-[#12B76A]' : 'bg-[#FF8000]'
+                    selectedReview.status === 'Approved' ? 'bg-[#16A34A]' : 'bg-[#EA580C]'
                   }`} />
                   <span>{selectedReview.status}</span>
                 </span>
-                
-                {selectedReview.featured && (
-                  <span className="inline-flex items-center gap-1 bg-[#FFF5E6] text-[#FF8000] border border-orange-100 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-                    <SparklesIcon className="w-3.5 h-3.5" />
-                    <span>Featured</span>
-                  </span>
-                )}
+              </div>
+
+              {/* Order & Product */}
+              <div className="flex items-center gap-3 pt-3 border-t border-slate-200/60">
+                <img
+                  src={selectedReview.productImage}
+                  alt={selectedReview.product}
+                  className="w-12 h-10 rounded-xl object-cover border border-slate-200"
+                />
+                <div className="flex-1 min-w-0 text-xs">
+                  <span className="font-black text-slate-800 block truncate">{selectedReview.product}</span>
+                  <span className="text-[11px] font-bold text-slate-400">Order: {selectedReview.orderId} • {selectedReview.date}</span>
+                </div>
               </div>
             </div>
 
-            {/* details info list */}
-            <div className="py-5 space-y-4 text-sm font-semibold text-gray-700">
-              
-              {/* Product reviewed (pizza product showing its size) */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl overflow-hidden border border-gray-150 shadow-sm bg-gray-50 flex-shrink-0 select-none">
-                  <img src={selectedReview.productImage} alt={selectedReview.product} className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block">Reviewed Pizza & Size</span>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-gray-700 font-bold">{selectedReview.product}</span>
-                    <span className="bg-orange-50 text-[#FF4C00] font-black text-[9px] px-1.5 py-0.5 rounded uppercase select-none tracking-wide border border-orange-100">{selectedReview.size}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Order ID */}
-              <div className="flex items-center gap-3.5">
-                <ShoppingBagIcon className="h-5 w-5 text-gray-400 flex-shrink-0" />
-                <div>
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block">Associated Order ID</span>
-                  <span className="text-gray-700 font-bold block mt-0.5">{selectedReview.orderId}</span>
-                </div>
-              </div>
-
-              {/* Date */}
-              <div className="flex items-center gap-3.5">
-                <CalendarIcon className="h-5 w-5 text-gray-400 flex-shrink-0" />
-                <div>
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block">Submitted On</span>
-                  <span className="text-gray-700 font-bold block mt-0.5">{selectedReview.date}</span>
-                </div>
-              </div>
-
-              {/* Stars display */}
-              <div className="bg-[#FAFBFD] p-3.5 rounded-2xl border border-gray-100">
-                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Customer Rating</span>
-                <div className="flex items-center gap-2 mt-1">
+            {/* Star Rating & Quote */}
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-4 mb-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-black uppercase text-slate-400 tracking-wider">Customer Rating</span>
+                <div className="flex items-center gap-1.5">
                   {renderStars(selectedReview.rating)}
-                  <span className="text-sm font-black text-gray-800">({selectedReview.rating} Stars)</span>
+                  <span className="text-xs font-black text-slate-800">({selectedReview.rating}.0)</span>
                 </div>
+              </div>
+              <p className="text-xs font-semibold text-slate-700 leading-relaxed italic bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                "{selectedReview.text}"
+              </p>
+            </div>
+
+            {/* Official Response */}
+            {selectedReview.reply && (
+              <div className="bg-orange-50/30 border border-orange-100 rounded-2xl p-4 mb-5">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#FF4C00] block mb-1">
+                  Official Kitchen Response
+                </span>
+                <p className="text-xs font-semibold text-slate-700 leading-relaxed">
+                  "{selectedReview.reply}"
+                </p>
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  handleToggleStatus(selectedReview.id);
+                  setIsViewModalOpen(false);
+                }}
+                className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${
+                  selectedReview.status === 'Approved'
+                    ? 'border border-orange-200 text-[#EA580C] hover:bg-orange-50'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+                }`}
+              >
+                {selectedReview.status === 'Approved' ? 'Mark as Pending' : 'Approve Review'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsViewModalOpen(false);
+                  handleOpenEdit(selectedReview);
+                }}
+                className="px-5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <PencilIcon className="w-3.5 h-3.5" />
+                <span>Edit / Reply</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL: Edit / Moderate Review ── */}
+      {isEditModalOpen && selectedReview && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl relative border border-slate-100 animate-in fade-in zoom-in-95 duration-200 my-8 text-left">
+            <button
+              onClick={() => setIsEditModalOpen(false)}
+              className="absolute top-6 right-6 p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <XMarkIcon className="w-5 h-5 stroke-[2.5]" />
+            </button>
+
+            <div className="flex items-center gap-2.5 text-[#FF4C00] font-black text-xs uppercase tracking-wider mb-5 pb-3 border-b border-slate-100">
+              <PencilIcon className="w-5 h-5 stroke-[2.5]" />
+              <span>Moderate Review: {selectedReview.orderId}</span>
+            </div>
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              
+              {/* Rating Selector */}
+              <div>
+                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                  Rating Stars
+                </label>
+                <div className="flex items-center gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setEditFormData({ ...editFormData, rating: star })}
+                      className="cursor-pointer focus:outline-none"
+                    >
+                      <StarIconSolid className={`w-6 h-6 transition-transform hover:scale-110 ${
+                        star <= editFormData.rating ? 'text-[#FF9E00]' : 'text-slate-200'
+                      }`} />
+                    </button>
+                  ))}
+                  <span className="text-xs font-black text-slate-700 ml-2">
+                    {editFormData.rating} out of 5 Stars
+                  </span>
+                </div>
+              </div>
+
+              {/* Status */}
+              <div>
+                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                  Moderation Status
+                </label>
+                <select
+                  value={editFormData.status}
+                  onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white cursor-pointer"
+                >
+                  <option value="Approved">Approved (Visible to customers)</option>
+                  <option value="Pending">Pending (Under review)</option>
+                </select>
               </div>
 
               {/* Review Text */}
               <div>
-                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Review Feedback</span>
-                <p className="text-xs leading-relaxed font-medium text-gray-500 bg-gray-50 p-3.5 rounded-2xl border border-gray-100 italic">
-                  "{selectedReview.text}"
-                </p>
+                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                  Customer Review Feedback
+                </label>
+                <textarea
+                  rows="3"
+                  value={editFormData.text}
+                  onChange={(e) => setEditFormData({ ...editFormData, text: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white resize-none"
+                />
               </div>
 
-              {/* Reply status */}
-              {selectedReview.reply && (
-                <div>
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Operator Response</span>
-                  <p className="text-xs leading-relaxed font-medium text-orange-600 bg-orange-50/20 p-3.5 rounded-2xl border border-orange-100/50">
-                    "{selectedReview.reply}"
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Actions button */}
-            <div className="pt-3 border-t border-gray-50 flex gap-3">
-              <button 
-                onClick={() => {
-                  setIsViewModalOpen(false);
-                  handleOpenReply(selectedReview);
-                }}
-                className="flex-1 bg-[#FF4C00] hover:bg-[#e64400] text-white font-extrabold text-xs py-3 rounded-2xl shadow-md shadow-orange-500/10 active:scale-95 transition-all text-center flex items-center justify-center gap-2 h-11"
-              >
-                <span>{selectedReview.reply ? 'Edit Response' : 'Reply to Feedback'}</span>
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          EDIT / REPLY MODAL
-         ======================================================== */}
-      {isReplyModalOpen && selectedReview && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6.5 border border-gray-100 shadow-[0_25px_60px_rgba(0,0,0,0.15)] animate-in fade-in zoom-in-95 duration-200">
-            
-            {/* Header */}
-            <div className="flex justify-between items-center mb-5 border-b border-gray-50 pb-3">
-              <h3 className="text-[18px] font-black text-gray-900 tracking-tight">Reply to Review</h3>
-              <button 
-                onClick={() => setIsReplyModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none focus:outline-none transition-colors"
-              >
-                &times;
-              </button>
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleReplySubmit} className="space-y-4 text-slate-700">
-              
-              {/* Feedback Summary Card */}
-              <div className="bg-gray-50/50 border border-gray-100 rounded-2xl p-4 text-xs font-semibold space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Customer:</span>
-                  <span className="text-gray-800 font-extrabold">{selectedReview.customer}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Product:</span>
-                  <span className="text-gray-800 font-extrabold">{selectedReview.product} ({selectedReview.size})</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400">Rating:</span>
-                  <span>{renderStars(selectedReview.rating)}</span>
-                </div>
-                <div className="border-t border-gray-100 pt-2 text-gray-500 leading-normal italic">
-                  "{selectedReview.text}"
-                </div>
-              </div>
-
+              {/* Official Reply */}
               <div>
-                <label className="block text-[11px] font-black text-gray-400 uppercase tracking-wider mb-2">Composed Reply Text *</label>
-                <textarea 
-                  required
-                  rows="4"
-                  placeholder="Draft your response here. Publishing will auto-approve this review..."
-                  value={replyText}
-                  onChange={e => setReplyText(e.target.value)}
-                  className="w-full bg-[#FAFBFD] text-sm px-4 py-2.5 border border-gray-200/80 rounded-2xl focus:border-[#FF4C00] focus:ring-4 focus:ring-[#FF4C00]/5 focus:bg-white transition-all font-bold text-gray-800 resize-none"
+                <label className="block text-xs font-black text-slate-500 uppercase tracking-wide mb-1.5">
+                  Official Kitchen Response
+                </label>
+                <textarea
+                  rows="3"
+                  placeholder="Write a response from the restaurant team..."
+                  value={editFormData.reply}
+                  onChange={(e) => setEditFormData({ ...editFormData, reply: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-orange-500 focus:bg-white resize-none"
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-3 justify-end pt-3 border-t border-gray-50 mt-4">
-                <button 
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <button
                   type="button"
-                  onClick={() => setIsReplyModalOpen(false)}
-                  className="border border-[#FF4C00] text-[#FF4C00] hover:bg-orange-50/20 px-5.5 py-2.5 rounded-2xl text-[13px] font-black transition-all active:scale-95 h-11"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-5 py-2.5 rounded-2xl border border-slate-200 text-xs font-black text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   type="submit"
-                  className="bg-[#FF4C00] hover:bg-[#e64400] text-white px-5.5 py-2.5 rounded-2xl text-[13px] font-black shadow-md shadow-orange-500/10 active:scale-95 transition-all h-11"
+                  className="px-6 py-2.5 rounded-2xl bg-[#FF4C00] hover:bg-[#e64400] text-white text-xs font-black shadow-md shadow-orange-500/15 transition-all cursor-pointer"
                 >
-                  Publish Response
+                  Save Changes
                 </button>
               </div>
             </form>
+
           </div>
         </div>
       )}
 
-      {/* ========================================================
-          DELETE CONFIRMATION DIALOG
-         ======================================================== */}
+      {/* ── MODAL: Delete Confirmation ── */}
       {isDeleteConfirmOpen && selectedReview && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 border border-gray-100 shadow-[0_25px_60px_rgba(0,0,0,0.15)] text-center animate-in fade-in zoom-in-95 duration-200">
-            <h3 className="text-[18px] font-black text-gray-900 tracking-tight mb-2">Delete Review?</h3>
-            <p className="text-xs font-semibold text-gray-400 leading-relaxed px-2">
-              Are you sure you want to permanently delete the feedback submitted by **{selectedReview.customer}**? This action cannot be undone.
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 w-full max-w-sm shadow-2xl relative border border-slate-100 text-center animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-red-500 mx-auto mb-4">
+              <TrashIcon className="w-6 h-6 stroke-[2]" />
+            </div>
+
+            <h3 className="text-lg font-black text-slate-900 mb-1">Delete Review?</h3>
+            <p className="text-xs font-semibold text-slate-500 leading-relaxed mb-6">
+              Are you sure you want to delete the review by <strong className="text-slate-800">{selectedReview.customer}</strong> for order <strong className="text-slate-800">{selectedReview.orderId}</strong>?
             </p>
-            
-            <div className="flex gap-3 justify-center pt-5 border-t border-gray-50 mt-5">
-              <button 
+
+            <div className="flex items-center justify-center gap-3">
+              <button
                 type="button"
                 onClick={() => setIsDeleteConfirmOpen(false)}
-                className="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 py-2.5 rounded-2xl text-xs font-black transition-all active:scale-95"
+                className="flex-1 py-2.5 rounded-2xl border border-slate-200 text-xs font-black text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
-              <button 
+              <button
                 type="button"
                 onClick={handleDeleteExecute}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-2xl text-xs font-black active:scale-95 shadow-md shadow-red-500/10 transition-all"
+                className="flex-1 py-2.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-xs font-black shadow-md shadow-red-500/20 transition-all cursor-pointer"
               >
-                Yes, Delete
+                Confirm Delete
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          SUCCESS TOAST ALERTS (Bottom Center Styling matching details)
-         ======================================================== */}
-      {toast && (
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 flex items-center gap-4 bg-white border border-[#D1F2D9] rounded-3xl px-5.5 py-4 shadow-[0_20px_50px_rgba(0,0,0,0.06)] max-w-sm w-[90%] sm:w-full animate-in fade-in slide-in-from-bottom-5 duration-300">
-          {/* Green Circle Check Badge */}
-          <div className="w-8 h-8 rounded-full bg-[#EBFDF0] border border-[#D1F2D9] flex items-center justify-center flex-shrink-0 text-green-500 font-bold select-none">
-            <CheckCircleIcon className="w-5.5 h-5.5 text-[#12B76A]" />
-          </div>
-          
-          {/* Text message details */}
-          <div className="text-left flex-1 min-w-0">
-            <h4 className="text-[13.5px] font-black text-gray-900 leading-tight">{toast.title}</h4>
-            <p className="text-[11.5px] font-semibold text-gray-400 mt-0.5 truncate leading-tight">{toast.message}</p>
-          </div>
-          
-          {/* Dismiss close cross */}
-          <button 
-            onClick={() => setToast(null)}
-            className="p-1 text-gray-400 hover:text-gray-600 rounded-full focus:outline-none transition-colors"
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
         </div>
       )}
 

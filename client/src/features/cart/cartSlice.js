@@ -1,55 +1,32 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const DEFAULT_ITEMS = [
-  {
-    pizzaId: 'custom',
-    name: 'Custom Pizza',
-    price: 14.99,
-    quantity: 1,
-    isCustom: true,
-    pizzaConfig: {
-      base: { name: 'Thin Crust' },
-      sauce: { name: 'Tomato Basil Sauce' },
-      cheese: { name: 'Mozzarella' },
-      veggies: [{ name: 'Onion' }, { name: 'Capsicum' }],
-      meat: { name: 'Chicken' }
-    },
-    image: 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    pizzaId: 'p3',
-    name: 'Pepperoni Feast',
-    price: 12.49,
-    quantity: 1,
-    isCustom: false,
-    pizzaConfig: {
-      base: { name: 'Regular Crust' }
-    },
-    image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    pizzaId: 'gb1',
-    name: 'Garlic Bread',
-    price: 4.49,
-    quantity: 1,
-    isCustom: false,
-    pizzaConfig: {
-      description: 'Cheesy Garlic Bread'
-    },
-    image: 'https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?auto=format&fit=crop&w=600&q=80'
-  }
-];
+// Detect and purge old hardcoded mock items if they were saved in localStorage
+const isLegacyMockItem = (item) => {
+  if (!item) return false;
+  if (item.pizzaId === 'custom' && item.price === 14.99 && item.image?.includes('photo-1593560708920')) return true;
+  if (item.pizzaId === 'p3' && item.name === 'Pepperoni Feast' && item.price === 12.49) return true;
+  if (item.pizzaId === 'gb1' && item.name === 'Garlic Bread' && item.price === 4.49) return true;
+  return false;
+};
 
 const loadCartFromStorage = () => {
   try {
     const serializedCart = localStorage.getItem('cart');
-    if (serializedCart === null || JSON.parse(serializedCart).length === 0) {
-      localStorage.setItem('cart', JSON.stringify(DEFAULT_ITEMS));
-      return DEFAULT_ITEMS;
+    if (!serializedCart) {
+      return [];
     }
-    return JSON.parse(serializedCart);
+    const parsed = JSON.parse(serializedCart);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    // Filter out any legacy dummy mock items if present so only real-time selected items remain
+    const cleanItems = parsed.filter(item => !isLegacyMockItem(item));
+    if (cleanItems.length !== parsed.length) {
+      localStorage.setItem('cart', JSON.stringify(cleanItems));
+    }
+    return cleanItems;
   } catch (err) {
-    return DEFAULT_ITEMS;
+    return [];
   }
 };
 

@@ -44,11 +44,27 @@ const orderSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMyOrders.pending, (state) => { state.isLoading = true; })
-      .addCase(fetchMyOrders.fulfilled, (state, action) => { state.isLoading = false; state.orders = action.payload.data; })
+      .addCase(fetchMyOrders.pending, (state) => { 
+        if (state.orders.length === 0) {
+          state.isLoading = true; 
+        }
+      })
+      .addCase(fetchMyOrders.fulfilled, (state, action) => { 
+        state.isLoading = false; 
+        state.orders = Array.isArray(action.payload) 
+          ? action.payload 
+          : (action.payload?.data || []); 
+      })
       .addCase(fetchMyOrders.rejected, (state, action) => { state.isLoading = false; state.error = action.payload; })
       .addCase(createOrder.pending, (state) => { state.isLoading = true; })
-      .addCase(createOrder.fulfilled, (state, action) => { state.isLoading = false; state.currentOrder = action.payload.data; })
+      .addCase(createOrder.fulfilled, (state, action) => { 
+        state.isLoading = false; 
+        const newOrder = action.payload?.data || action.payload;
+        state.currentOrder = newOrder; 
+        if (newOrder && Array.isArray(state.orders)) {
+          state.orders = [newOrder, ...state.orders];
+        }
+      })
       .addCase(createOrder.rejected, (state, action) => { state.isLoading = false; state.error = action.payload; });
   },
 });

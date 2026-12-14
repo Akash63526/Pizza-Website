@@ -3,14 +3,14 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { Link } from 'react-router-dom';
-import { 
-  UserIcon, 
-  EnvelopeIcon, 
-  PhoneIcon, 
-  LockClosedIcon, 
-  EyeIcon, 
+import {
+  UserIcon,
+  EnvelopeIcon,
+  PhoneIcon,
+  LockClosedIcon,
+  EyeIcon,
   EyeSlashIcon,
-  ArrowRightIcon 
+  ArrowRightIcon
 } from '@heroicons/react/24/outline';
 
 const schema = yup.object().shape({
@@ -64,9 +64,8 @@ const RegisterForm = ({ onSubmit, isLoading }) => {
               <input
                 type="text"
                 placeholder="Full Name"
-                className={`block w-full pl-11 pr-4 py-3.5 border ${
-                  errors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
-                } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
+                className={`block w-full pl-11 pr-4 py-3.5 border ${errors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
+                  } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
                 {...register('name')}
               />
             </div>
@@ -82,9 +81,8 @@ const RegisterForm = ({ onSubmit, isLoading }) => {
               <input
                 type="email"
                 placeholder="Email Address"
-                className={`block w-full pl-11 pr-4 py-3.5 border ${
-                  errors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
-                } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
+                className={`block w-full pl-11 pr-4 py-3.5 border ${errors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
+                  } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
                 {...register('email')}
               />
             </div>
@@ -101,9 +99,8 @@ const RegisterForm = ({ onSubmit, isLoading }) => {
             <input
               type="tel"
               placeholder="Phone Number"
-              className={`block w-full pl-11 pr-4 py-3.5 border ${
-                errors.phone ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
-              } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
+              className={`block w-full pl-11 pr-4 py-3.5 border ${errors.phone ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
+                } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
               {...register('phone')}
             />
           </div>
@@ -119,9 +116,8 @@ const RegisterForm = ({ onSubmit, isLoading }) => {
             <input
               type={showPassword ? 'text' : 'password'}
               placeholder="Password"
-              className={`block w-full pl-11 pr-12 py-3.5 border ${
-                errors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
-              } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
+              className={`block w-full pl-11 pr-12 py-3.5 border ${errors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
+                } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
               {...register('password')}
             />
             <button
@@ -144,9 +140,8 @@ const RegisterForm = ({ onSubmit, isLoading }) => {
             <input
               type={showConfirmPassword ? 'text' : 'password'}
               placeholder="Confirm Password"
-              className={`block w-full pl-11 pr-12 py-3.5 border ${
-                errors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
-              } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
+              className={`block w-full pl-11 pr-12 py-3.5 border ${errors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:ring-red-500/10'
+                } rounded-2xl bg-white text-gray-900 placeholder-gray-400 text-sm font-semibold focus:outline-none focus:ring-4 transition-all`}
               {...register('confirmPassword')}
             />
             <button

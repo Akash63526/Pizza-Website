@@ -89,6 +89,8 @@ const MenuPage = () => {
       price: item.basePrice, 
       quantity: 1, 
       image: item.image,
+      category: item.category,
+      description: item.description,
       isCustom: false
     }));
     setToast(`${item.name} added to cart!`);

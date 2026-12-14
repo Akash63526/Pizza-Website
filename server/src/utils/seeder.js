@@ -1,10 +1,11 @@
 const mongoose = require('mongoose');
+const path = require('path');
 const dotenv = require('dotenv');
 const User = require('../models/User');
 const Pizza = require('../models/Pizza');
 const Inventory = require('../models/Inventory');
 
-dotenv.config({ path: '../../.env' });
+dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 const pizzas = [
   { 
@@ -43,7 +44,7 @@ const inventoryItems = [
 
 const seedData = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/pizza-db';
+    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/pizza_delivery';
     console.log(`Connecting to Mongo at: ${mongoUri}`);
     await mongoose.connect(mongoUri);
     console.log('DB Connected for Seeding');

@@ -11,6 +11,7 @@ import {
 import { orderApi } from '../../api/orderApi';
 import { paymentApi } from '../../api/paymentApi';
 import { clearCart } from '../../features/cart/cartSlice';
+import { evaluateCoupon } from '../../utils/helpers';
 
 const INITIAL_ADDRESSES = [
   {
@@ -72,8 +73,11 @@ const CheckoutPage = () => {
   const [selectedAddressId, setSelectedAddressId] = useState('home');
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
   const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const items = useSelector(state => state.cart.items);
+  const user = useSelector(state => state.auth?.user);
   const [toast, setToast] = useState(null);
+  const [isPlacingCod, setIsPlacingCod] = useState(false);
 
   // Address edit modal state
   const [editingAddress, setEditingAddress] = useState(null);
@@ -90,11 +94,35 @@ const CheckoutPage = () => {
   const [selectedBank, setSelectedBank] = useState('hdfc');
   const [selectedWallet, setSelectedWallet] = useState('phonepe');
 
-  // Math Calculations (exactly matching screenshot metric ₹437)
+  // Math Calculations (with dynamic coupon discount calculation)
   const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const deliveryFee = 39;
+  const discountAmount = appliedCoupon?.discountAmount || 0;
+  const isFreeDelivery = appliedCoupon?.isFreeDelivery || subtotal > 500;
+  const deliveryFee = isFreeDelivery ? 0 : 39;
   const packagingFee = 30; // matches mockup ₹30
-  const totalPayable = subtotal + deliveryFee + packagingFee;
+  const totalPayable = Math.max(0, Math.round((subtotal - discountAmount + deliveryFee + packagingFee) * 100) / 100);
+
+  // Auto-restore coupon applied in Cart Page or Offers Page
+  React.useEffect(() => {
+    const saved = localStorage.getItem('activeCheckoutCoupon');
+    if (saved && items.length > 0) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed?.code) {
+          const subtotalAmt = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+          const result = evaluateCoupon(parsed.code, subtotalAmt, items);
+          if (result.success) {
+            setAppliedCoupon(result);
+            setCouponCode(result.code);
+          } else {
+            localStorage.removeItem('activeCheckoutCoupon');
+          }
+        }
+      } catch (err) {
+        console.error('Error loading checkout coupon:', err);
+      }
+    }
+  }, [items]);
 
   // Address management handlers
   const handleSelectAddress = (id) => {
@@ -155,8 +183,24 @@ const CheckoutPage = () => {
       setToast('Please enter a coupon code.');
       return;
     }
-    setToast(`Coupon "${couponCode.toUpperCase()}" applied successfully!`);
+
+    const result = evaluateCoupon(couponCode, subtotal, items);
+    if (!result.success) {
+      setToast(result.message);
+      return;
+    }
+
+    setAppliedCoupon(result);
+    setCouponCode(result.code);
+    localStorage.setItem('activeCheckoutCoupon', JSON.stringify(result));
+    setToast(result.message);
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
     setCouponCode('');
+    localStorage.removeItem('activeCheckoutCoupon');
+    setToast('Coupon removed.');
   };
 
   React.useEffect(() => {
@@ -168,6 +212,56 @@ const CheckoutPage = () => {
       document.body.removeChild(script);
     };
   }, []);
+
+  const getSelectedDeliveryAddress = () => {
+    const selected = addresses.find(a => a.id === selectedAddressId) || addresses[0] || {};
+    return {
+      street: (selected.addressLine || addressForm.addressLine || 'Apt 101, Green Park Residency, MG Road').replace(/\n/g, ', '),
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      zipCode: '560001',
+      phone: selected.phone || addressForm.phone || user?.phone || '+91 98765 43210',
+      label: selected.label || 'Home'
+    };
+  };
+
+  const buildOrderPayloadItems = () => {
+    return items.map(item => {
+      if (!item.isCustom) {
+        return {
+          pizzaId: item.pizzaId,
+          name: item.name,
+          image: item.image,
+          isCustom: false,
+          quantity: item.quantity,
+          price: item.price
+        };
+      } else {
+        const cfg = item.pizzaConfig || {};
+        const veggies = Array.isArray(cfg.veggies)
+          ? cfg.veggies.map(v => (v && typeof v === 'object' ? v._id : v)).filter(Boolean)
+          : [];
+        const meat = cfg.meat
+          ? [typeof cfg.meat === 'object' ? cfg.meat._id : cfg.meat].filter(Boolean)
+          : [];
+
+        return {
+          name: item.name || 'Custom Pizza',
+          image: item.image || '/images/Signature_Veg_Pizzas/Margherita_Classic.jpg',
+          isCustom: true,
+          pizzaConfig: {
+            base: cfg.base?._id || cfg.base,
+            sauce: cfg.sauce?._id || cfg.sauce,
+            cheese: cfg.cheese?._id || cfg.cheese,
+            veggies,
+            meat
+          },
+          quantity: item.quantity,
+          price: item.price
+        };
+      }
+    });
+  };
 
   const handleOpenRazorpay = async () => {
     if (items.length === 0) {
@@ -181,42 +275,16 @@ const CheckoutPage = () => {
     }
 
     try {
-      // 1. Prepare Order Data
-      const orderItems = items.map(item => {
-        if (!item.isCustom) {
-          return {
-            pizzaId: item.pizzaId,
-            isCustom: false,
-            quantity: item.quantity,
-            price: item.price
-          };
-        } else {
-          const cfg = item.pizzaConfig;
-          return {
-            isCustom: true,
-            pizzaConfig: {
-              base: cfg.base?._id,
-              sauce: cfg.sauce?._id,
-              cheese: cfg.cheese?._id,
-              veggies: cfg.veggies?.map(v => v._id) || [],
-              meat: cfg.meat ? [cfg.meat._id] : []
-            },
-            quantity: item.quantity,
-            price: item.price
-          };
-        }
-      });
+      // 1. Prepare Order Data with real selected address & notes
+      const deliveryAddress = getSelectedDeliveryAddress();
+      const orderItems = buildOrderPayloadItems();
 
       // 2. Create Razorpay & DB Order via Payment API
       const rzpOrderResponse = await paymentApi.createRazorpayOrder({
         amount: totalPayable,
         items: orderItems,
-        deliveryAddress: {
-          street: addressForm.addressLine || 'MG Road',
-          city: 'Bengaluru',
-          state: 'Karnataka',
-          zipCode: '560001'
-        }
+        deliveryAddress,
+        notes: deliveryInstructions || ''
       });
       
       const { razorpayOrderId, razorpayKeyId, dbOrderId, amount, currency } = rzpOrderResponse.data;
@@ -227,7 +295,7 @@ const CheckoutPage = () => {
         amount: amount,
         currency: currency,
         name: 'SliceSprint Pizza',
-        description: 'Test Transaction',
+        description: 'Order Checkout',
         order_id: razorpayOrderId,
         handler: async function (response) {
           try {
@@ -238,18 +306,19 @@ const CheckoutPage = () => {
               dbOrderId: dbOrderId
             });
             dispatch(clearCart());
+            localStorage.removeItem('activeCheckoutCoupon');
             setToast('Payment completed successfully! Order placed.');
             setTimeout(() => {
               navigate('/orders');
-            }, 1800);
+            }, 1400);
           } catch (err) {
             setToast('Payment verification failed.');
           }
         },
         prefill: {
-          name: 'Dummy User',
-          email: 'dummy@example.com',
-          contact: '9999999999'
+          name: user?.name || 'Customer',
+          email: user?.email || 'customer@slicesprint.com',
+          contact: deliveryAddress.phone || '9999999999'
         },
         theme: {
           color: '#FF6B00'
@@ -268,14 +337,60 @@ const CheckoutPage = () => {
     }
   };
 
-  const handlePaymentSuccess = () => {
-    // legacy mock flow fallback
+  const handlePlaceCodOrder = async () => {
+    if (items.length === 0) {
+      setToast('Cart is empty.');
+      return;
+    }
+
+    try {
+      setIsPlacingCod(true);
+      const deliveryAddress = getSelectedDeliveryAddress();
+      const orderItems = buildOrderPayloadItems();
+
+      await orderApi.createOrder({
+        items: orderItems,
+        totalAmount: totalPayable,
+        deliveryAddress,
+        notes: deliveryInstructions || '',
+        paymentMethod: 'COD'
+      });
+
+      dispatch(clearCart());
+      localStorage.removeItem('activeCheckoutCoupon');
+      setToast('Order placed successfully via Cash on Delivery!');
+      setTimeout(() => {
+        navigate('/orders');
+      }, 1400);
+    } catch (err) {
+      console.error(err);
+      setToast('Failed to place Cash on Delivery order.');
+    } finally {
+      setIsPlacingCod(false);
+    }
+  };
+
+  const handlePaymentSuccess = async () => {
     setShowRazorpay(false);
+    try {
+      const deliveryAddress = getSelectedDeliveryAddress();
+      const orderItems = buildOrderPayloadItems();
+      await orderApi.createOrder({
+        items: orderItems,
+        totalAmount: totalPayable,
+        deliveryAddress,
+        notes: deliveryInstructions || '',
+        paymentMethod: 'ONLINE'
+      });
+    } catch (err) {
+      console.error('Error recording fallback order:', err);
+    }
     dispatch(clearCart());
+    localStorage.removeItem('activeCheckoutCoupon');
     setToast('Payment completed successfully! Order placed.');
     setTimeout(() => {
       navigate('/orders');
-    }, 1800);
+    }, 1400);
   };
 
   // Helper address SVGs
@@ -450,52 +565,112 @@ const CheckoutPage = () => {
               </div>
 
               {/* Coupon code input & button with identical height (h-12) */}
-              <div className="flex gap-3 mb-6 w-full items-center">
-                <input 
-                  type="text" 
-                  placeholder="Enter coupon code" 
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  className="flex-grow bg-[#F8FAFC] border border-gray-200 rounded-xl px-4 text-[13.5px] font-extrabold text-gray-800 placeholder-gray-450 outline-none focus:border-orange-500/50 transition-colors h-12"
-                />
-                <button 
-                  onClick={handleApplyCoupon}
-                  className="border-2 border-[#FF6B00] text-[#FF6B00] bg-white hover:bg-orange-50/20 px-6 rounded-xl text-[13.5px] font-black transition-all active:scale-95 flex-shrink-0 h-12 flex items-center justify-center cursor-pointer"
-                >
-                  Apply
-                </button>
+              <div className="mb-6 w-full">
+                <div className="flex gap-3 items-center">
+                  <div className="relative flex-grow">
+                    <input 
+                      type="text" 
+                      placeholder="Enter coupon code" 
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      className="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-4 text-[13.5px] font-extrabold text-gray-800 placeholder-gray-400 outline-none focus:border-orange-500/50 transition-colors h-12 uppercase"
+                    />
+                    {appliedCoupon && (
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                        ✓ Applied
+                      </span>
+                    )}
+                  </div>
+                  {appliedCoupon ? (
+                    <button 
+                      onClick={handleRemoveCoupon}
+                      className="border-2 border-red-500 text-red-500 bg-white hover:bg-red-50 px-5 rounded-xl text-[13px] font-black transition-all active:scale-95 flex-shrink-0 h-12 flex items-center justify-center cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={handleApplyCoupon}
+                      className="border-2 border-[#FF6B00] text-[#FF6B00] bg-white hover:bg-orange-50/20 px-6 rounded-xl text-[13.5px] font-black transition-all active:scale-95 flex-shrink-0 h-12 flex items-center justify-center cursor-pointer"
+                    >
+                      Apply
+                    </button>
+                  )}
+                </div>
+
+                {appliedCoupon && (
+                  <div className="mt-2.5 flex items-center justify-between bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-3.5 py-2 text-xs font-bold text-emerald-800">
+                    <span className="flex items-center gap-1.5">
+                      <span>🎉</span>
+                      <span>Coupon <strong>{appliedCoupon.code}</strong> applied! You saved ₹{appliedCoupon.discountAmount > 0 ? appliedCoupon.discountAmount.toFixed(2) : (appliedCoupon.isFreeDelivery ? '39.00 (Free Delivery)' : '0.00')}</span>
+                    </span>
+                    <button 
+                      onClick={handleRemoveCoupon}
+                      className="text-[11px] font-black text-red-500 hover:underline cursor-pointer ml-2"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Pricing Math breakdowns */}
               <div className="space-y-3.5 mb-6 border-t border-gray-100 pt-5">
                 <div className="flex justify-between items-center text-[13.5px] font-bold text-gray-400">
                   <span>Subtotal</span>
-                  <span className="text-gray-900 font-black">₹{subtotal}</span>
+                  <span className="text-gray-900 font-black">₹{subtotal.toFixed(2)}</span>
                 </div>
+
+                {discountAmount > 0 && (
+                  <div className="flex justify-between items-center text-[13.5px] font-bold text-emerald-600 bg-emerald-50/80 px-2.5 py-1.5 rounded-lg border border-emerald-100">
+                    <span className="flex items-center gap-1.5">
+                      <span>🏷</span>
+                      <span>Coupon Discount ({appliedCoupon?.code})</span>
+                    </span>
+                    <span className="font-black">-₹{discountAmount.toFixed(2)}</span>
+                  </div>
+                )}
+
                 <div className="flex justify-between items-center text-[13.5px] font-bold text-gray-400">
                   <span>Delivery Fee</span>
-                  <span className="text-gray-900 font-black">₹{deliveryFee}</span>
+                  <span className={`font-black ${deliveryFee === 0 ? 'text-emerald-600' : 'text-gray-900'}`}>
+                    {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}
+                  </span>
                 </div>
+
                 <div className="flex justify-between items-center text-[13.5px] font-bold text-gray-400">
                   <span>Packaging Fee</span>
                   <span className="text-gray-900 font-black">₹{packagingFee}</span>
                 </div>
+
                 <div className="h-[1px] bg-gray-100 w-full pt-0.5"></div>
                 <div className="flex justify-between items-center pt-2">
                   <span className="text-sm font-black text-gray-900">Total Payable</span>
-                  <span className="text-2xl font-black text-[#FF6B00]">₹{totalPayable}</span>
+                  <span className="text-2xl font-black text-[#FF6B00]">₹{totalPayable.toFixed(2)}</span>
                 </div>
               </div>
 
               {/* Pay with Razorpay Button */}
               <button 
                 onClick={handleOpenRazorpay}
-                className="w-full bg-[#FF6B00] hover:bg-[#e66000] text-white h-12 rounded-xl font-bold text-sm tracking-wide shadow-md shadow-orange-500/10 hover:shadow-orange-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mb-4 cursor-pointer"
+                className="w-full bg-[#FF6B00] hover:bg-[#e66000] text-white h-12 rounded-xl font-bold text-sm tracking-wide shadow-md shadow-orange-500/10 hover:shadow-orange-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mb-2.5 cursor-pointer"
               >
                 <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
-                Pay with Razorpay
+                Pay with Razorpay (Online)
+              </button>
+
+              {/* Pay with Cash on Delivery Button */}
+              <button 
+                onClick={handlePlaceCodOrder}
+                disabled={isPlacingCod}
+                className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white h-12 rounded-xl font-bold text-sm tracking-wide shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 mb-4 cursor-pointer"
+              >
+                <svg className="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                {isPlacingCod ? 'Placing Order...' : 'Pay with Cash on Delivery'}
               </button>
 
               {/* Payment Security Tag - Side-by-side matching size checkmark icon and text */}

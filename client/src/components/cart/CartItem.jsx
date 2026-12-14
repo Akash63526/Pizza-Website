@@ -19,17 +19,24 @@ const CartItem = ({ item, index }) => {
   if (item.isCustom && item.pizzaConfig) {
     const config = item.pizzaConfig;
     const parts = [];
-    if (config.base) parts.push(config.base.name);
-    if (config.sauce) parts.push(config.sauce.name);
-    if (config.cheese) parts.push(`${config.cheese.name}`);
+    if (config.base?.name) parts.push(config.base.name);
+    if (config.sauce?.name) parts.push(config.sauce.name);
+    if (config.cheese?.name) parts.push(`${config.cheese.name}`);
     if (config.veggies && config.veggies.length > 0) {
       parts.push(config.veggies.map(v => v.name).join(', '));
     }
-    if (config.meat) parts.push(config.meat.name);
+    if (config.meat?.name) parts.push(config.meat.name);
     description = parts.join(', ');
   } else {
-    // Normal pizza details e.g. Pepperoni Feast has "Regular Crust", Garlic Bread has "Cheesy Garlic Bread"
-    description = item.pizzaConfig?.base?.name || item.pizzaConfig?.description || 'Classic Crust';
+    const cat = (item.category || '').toLowerCase();
+    const isDrink = cat.includes('beverage') || cat.includes('drink') || item.name?.toLowerCase().includes('juice') || item.name?.toLowerCase().includes('coke');
+    const isSide = cat.includes('side') || cat.includes('bread') || cat.includes('dip');
+    
+    description = 
+      item.pizzaConfig?.base?.name || 
+      item.pizzaConfig?.description || 
+      item.description || 
+      (isDrink ? 'Chilled Beverage' : (isSide ? 'Crispy Side & Bread' : (item.name?.toLowerCase().includes('pizza') ? 'Classic Crust' : 'Freshly Prepared')));
   }
 
   return (

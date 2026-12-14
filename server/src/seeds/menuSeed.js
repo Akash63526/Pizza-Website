@@ -176,6 +176,15 @@ const menuItems = [
     },
 
     {
+        name: "Paneer Stuffed Garlic Bread",
+        category: "sides",
+        description: "Freshly baked bread stuffed with marinated paneer, corn and molten cheese",
+        image: "/images/Garlic_Breads_and_Sides/Stuffed_Garlic_Bread_2.jpg",
+        basePrice: 189,
+        isVeg: true,
+    },
+
+    {
         name: "Cheese Garlic Bread",
         category: "sides",
         description: "Extra mozzarella garlic bread",

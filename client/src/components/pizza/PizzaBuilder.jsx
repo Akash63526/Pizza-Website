@@ -14,7 +14,7 @@ const PizzaBuilder = ({ onAddToCart }) => {
   const [selectedVeggies, setSelectedVeggies] = useState([]);
   const [selectedMeat, setSelectedMeat] = useState(null);
 
-  // Track active steps just for progress display matching reference
+  // Track active steps just for progress display matching reference xxxl x
   const [activeStep, setActiveStep] = useState(1);
 
   React.useEffect(() => {

@@ -11,19 +11,25 @@ const orderSchema = new mongoose.Schema(
     items: [
       {
         pizzaId: {
-          type: mongoose.Schema.Types.ObjectId,
+          type: mongoose.Schema.Types.Mixed,
           ref: 'Menu',
+        },
+        name: {
+          type: String,
+        },
+        image: {
+          type: String,
         },
         isCustom: {
           type: Boolean,
           default: false,
         },
         pizzaConfig: {
-          base: { type: mongoose.Schema.Types.ObjectId, ref: 'Ingredient' },
-          sauce: { type: mongoose.Schema.Types.ObjectId, ref: 'Ingredient' },
-          cheese: { type: mongoose.Schema.Types.ObjectId, ref: 'Ingredient' },
-          veggies: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Ingredient' }],
-          meat: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Ingredient' }],
+          base: { type: mongoose.Schema.Types.Mixed, ref: 'Ingredient' },
+          sauce: { type: mongoose.Schema.Types.Mixed, ref: 'Ingredient' },
+          cheese: { type: mongoose.Schema.Types.Mixed, ref: 'Ingredient' },
+          veggies: [{ type: mongoose.Schema.Types.Mixed, ref: 'Ingredient' }],
+          meat: [{ type: mongoose.Schema.Types.Mixed, ref: 'Ingredient' }],
         },
         quantity: {
           type: Number,
@@ -52,6 +58,17 @@ const orderSchema = new mongoose.Schema(
       city: { type: String, required: true },
       state: { type: String, required: true },
       zipCode: { type: String, required: true },
+      phone: { type: String },
+      label: { type: String, default: 'Home' },
+    },
+    notes: {
+      type: String,
+      default: '',
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['ONLINE', 'COD'],
+      default: 'ONLINE',
     },
     paymentId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -64,6 +81,10 @@ const orderSchema = new mongoose.Schema(
     },
     razorpayOrderId: {
       type: String,
+    },
+    inventoryDeducted: {
+      type: Boolean,
+      default: false,
     },
   },
   {

@@ -1,17 +1,27 @@
 const http = require('http');
 const app = require('./app');
-const config = require('./config/env');
+const config = require('./config/env'); // Nodemon restart trigger
 const connectDB = require('./config/db');
 const logger = require('./utils/logger');
-// const socketHandler = require('./sockets/socketHandler'); // Will be implemented in Phase 7
+const ensureDefaultUsers = require('./utils/ensureDefaultUsers');
+const initSocket = require('./config/socket');
 
 const server = http.createServer(app);
 
 // Initialize Socket.io
-// socketHandler(server);
+try {
+  const io = initSocket(server);
+  app.set('io', io);
+  global.io = io;
+} catch (socketErr) {
+  logger.warn('Socket initialization notice: ' + socketErr.message);
+}
 
 // Connect to MongoDB, start cron jobs, and start server
-connectDB().then(() => {
+connectDB().then(async () => {
+  // Ensure default admin and demo users exist in the database
+  await ensureDefaultUsers();
+
   // Initialize scheduled cron jobs (hourly inventory threshold check)
   require('./jobs/cronJobs');
 
@@ -22,18 +32,20 @@ connectDB().then(() => {
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (err) => {
-  logger.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
-  logger.error(err.name, { message: err.message, stack: err.stack });
-  process.exit(1);
+  logger.error('UNCAUGHT EXCEPTION! 💥', { message: err.message, stack: err.stack });
+  if (config.env === 'production') {
+    process.exit(1);
+  }
 });
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err) => {
-  logger.error('UNHANDLED REJECTION! 💥 Shutting down...');
-  logger.error(err.name, { message: err.message, stack: err.stack });
-  server.close(() => {
-    process.exit(1);
-  });
+  logger.error('UNHANDLED REJECTION! 💥', { message: err?.message || err, stack: err?.stack });
+  if (config.env === 'production') {
+    server.close(() => {
+      process.exit(1);
+    });
+  }
 });
 
 // Graceful shutdown on SIGTERM

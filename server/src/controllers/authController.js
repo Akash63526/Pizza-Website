@@ -20,12 +20,13 @@ const generateAuthTokens = (user) => {
 // Creates user, generates email verification token, sends verification email
 exports.register = asyncHandler(async (req, res, next) => {
   const { name, email, password } = req.body;
+  const normalizedEmail = email ? email.trim().toLowerCase() : '';
 
-  if (await User.findOne({ email })) {
+  if (await User.findOne({ email: normalizedEmail })) {
     return next(new ApiError(400, 'Email already taken'));
   }
 
-  const user = await User.create({ name, email, password });
+  const user = await User.create({ name, email: normalizedEmail, password });
   const tokens = generateAuthTokens(user);
 
   // Generate email verification token (random 32-byte hex)
@@ -61,7 +62,8 @@ exports.register = asyncHandler(async (req, res, next) => {
 // ─── Login ────────────────────────────────────────────────────
 exports.login = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body;
-  const user = await User.findOne({ email }).select('+password');
+  const normalizedEmail = email ? email.trim().toLowerCase() : '';
+  const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
   if (!user || !(await user.comparePassword(password))) {
     return next(new ApiError(401, 'Incorrect email or password'));
@@ -124,7 +126,8 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
     return next(new ApiError(400, 'Please provide an email address'));
   }
 
-  const user = await User.findOne({ email });
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail });
   if (!user) {
     // Don't reveal whether a user exists — return success either way
     return successResponse(res, 200, 'If an account with that email exists, a password reset link has been sent.');

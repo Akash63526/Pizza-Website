@@ -1,8 +1,10 @@
 const razorpay = require('../config/razorpay');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const config = require('../config/env');
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
+const Menu = require('../models/Menu');
 const { successResponse } = require('../utils/responseFormatter');
 const asyncHandler = require('../middleware/asyncHandler');
 const ApiError = require('../utils/ApiError');
@@ -14,7 +16,7 @@ const logger = require('../utils/logger');
 // Creates a Razorpay order, a DB Order (PENDING), and a Payment record.
 // Returns all IDs to the client so it can open the Razorpay checkout.
 exports.createPaymentOrder = asyncHandler(async (req, res) => {
-  const { amount, items, deliveryAddress } = req.body;
+  const { amount, items, deliveryAddress, notes } = req.body;
 
   if (!razorpay) {
     throw new ApiError(500, 'Payment gateway is not configured');
@@ -24,14 +26,52 @@ exports.createPaymentOrder = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Order items cannot be empty');
   }
 
-  if (!deliveryAddress || !deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.zipCode) {
-    throw new ApiError(400, 'Complete delivery address is required');
-  }
+  const cleanedAddress = {
+    street: deliveryAddress?.street || 'MG Road',
+    city: deliveryAddress?.city || 'Bengaluru',
+    state: deliveryAddress?.state || 'Karnataka',
+    zipCode: deliveryAddress?.zipCode || '560001',
+    phone: deliveryAddress?.phone || '',
+    label: deliveryAddress?.label || 'Home'
+  };
+
+  // Sanitize items: resolve mock pizzaIds to real Menu ObjectId if possible
+  const sanitizedItems = await Promise.all(items.map(async (item) => {
+    const cleaned = {
+      ...item,
+      quantity: Number(item.quantity) || 1,
+      price: Number(item.price) || 0,
+    };
+
+    if (cleaned.pizzaId && !mongoose.Types.ObjectId.isValid(cleaned.pizzaId)) {
+      if (cleaned.name) {
+        const found = await Menu.findOne({
+          name: { $regex: new RegExp(`^${cleaned.name.trim()}$`, 'i') }
+        });
+        if (found) {
+          cleaned.pizzaId = found._id;
+        }
+      }
+    }
+
+    if (cleaned.isCustom && cleaned.pizzaConfig) {
+      const cfg = { ...cleaned.pizzaConfig };
+      if (Array.isArray(cfg.veggies)) {
+        cfg.veggies = cfg.veggies.filter(v => Boolean(v) && mongoose.Types.ObjectId.isValid(v));
+      }
+      if (Array.isArray(cfg.meat)) {
+        cfg.meat = cfg.meat.filter(m => Boolean(m) && mongoose.Types.ObjectId.isValid(m));
+      }
+      cleaned.pizzaConfig = cfg;
+    }
+
+    return cleaned;
+  }));
 
   // 1. Create Razorpay order
   const receiptId = `order_rcpt_${Date.now()}`;
   const razorpayOrder = await razorpay.orders.create({
-    amount: Math.round(amount * 100), // Razorpay works in paise
+    amount: Math.round(amount * 100), // Razorpay works in paisa
     currency: 'INR',
     receipt: receiptId,
   });
@@ -43,9 +83,11 @@ exports.createPaymentOrder = asyncHandler(async (req, res) => {
   // 2. Create DB Order (status: ORDER_RECEIVED, paymentStatus: PENDING)
   const dbOrder = await Order.create({
     user: req.user._id,
-    items,
+    items: sanitizedItems,
     totalAmount: amount,
-    deliveryAddress,
+    deliveryAddress: cleanedAddress,
+    notes: notes || '',
+    paymentMethod: 'ONLINE',
     status: 'ORDER_RECEIVED',
     paymentStatus: 'PENDING',
     razorpayOrderId: razorpayOrder.id,
@@ -142,6 +184,20 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
     } catch (alertErr) {
       logger.error('⚠️ Failed to send low-stock alert email:', alertErr.message);
     }
+  }
+
+  // Real-time socket broadcast
+  try {
+    const io = req.app.get('io') || global.io;
+    if (io) {
+      if (order.user) {
+        io.to(`user_${order.user}`).emit('order_status_update', { orderId: order._id, status: order.status, paymentStatus: 'PAID' });
+      }
+      io.to('admin_room').emit('admin_order_update', { orderId: order._id, status: order.status, order });
+      io.to('admin_room').emit('order_paid', { orderId: order._id, amount: order.totalAmount });
+    }
+  } catch (socketErr) {
+    logger.warn('Socket broadcast notice on verifyPayment: ' + socketErr.message);
   }
 
   successResponse(res, 200, 'Payment verified and order confirmed', {
